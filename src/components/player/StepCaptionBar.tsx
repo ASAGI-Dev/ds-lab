@@ -55,6 +55,14 @@ const PHASE_META: Record<StepPhase, PhaseStyle> = {
     label: "Evict LRU",
     toneClass: "bg-warn-soft text-warn border-warn/35",
   },
+  swap: {
+    label: "Sift Swap",
+    toneClass: "bg-rotate-soft text-rotate border-rotate/35",
+  },
+  extract: {
+    label: "Extract Root",
+    toneClass: "bg-warn-soft text-warn border-warn/35",
+  },
   found: {
     label: "Found",
     toneClass: "bg-success-soft text-success border-success/30",

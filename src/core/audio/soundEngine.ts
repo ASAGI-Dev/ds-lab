@@ -213,6 +213,7 @@ class StudioSoundEngine {
         break;
       case "imbalance":
       case "evict":
+      case "extract":
         this.playImbalance();
         break;
       case "rotate-ll":
@@ -220,6 +221,7 @@ class StudioSoundEngine {
       case "rotate-lr":
       case "rotate-rl":
       case "promote":
+      case "swap":
         this.playRotation();
         break;
       case "delete":

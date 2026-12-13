@@ -11,6 +11,8 @@ export type StepPhase =
   | "rotate-rl"
   | "promote"
   | "evict"
+  | "swap"
+  | "extract"
   | "found"
   | "not-found"
   | "complete";

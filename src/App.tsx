@@ -9,6 +9,9 @@ import type { LabModuleId } from "./modules/registry";
 
 // Code-split additional lab modules into their own lazy chunks
 const LruCacheModule = lazy(() => import("./modules/lru-cache/LruCacheModule"));
+const BinaryHeapModule = lazy(
+  () => import("./modules/binary-heap/BinaryHeapModule"),
+);
 
 export function App() {
   const { theme, setTheme } = useTheme();
@@ -41,6 +44,17 @@ export function App() {
             }
           >
             <LruCacheModule />
+          </Suspense>
+        )}
+        {activeModuleId === "binary-heap" && (
+          <Suspense
+            fallback={
+              <div className="flex-1 flex items-center justify-center text-xs font-mono text-ink-muted">
+                Loading Binary Heap Lab…
+              </div>
+            }
+          >
+            <BinaryHeapModule />
           </Suspense>
         )}
       </StudioShell>

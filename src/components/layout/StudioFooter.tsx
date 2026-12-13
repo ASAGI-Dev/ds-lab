@@ -19,6 +19,12 @@ const LAB_NOTES: Partial<Record<LabModuleId, ModuleNote>> = {
     recommendation:
       "Run Classic Eviction Rescue, then click '3 slots' capacity to watch how a tighter cache changes hit rate and eviction timing.",
   },
+  "binary-heap": {
+    authorNote:
+      "Unlike BST/AVL, a Binary Heap isn't built from nested { left, right } objects — it's literally a flat JavaScript array using index math (2i+1, 2i+2). It powers Dijkstra's shortest-path engine and OS task schedulers.",
+    recommendation:
+      "Run Dijkstra Shortest-Path Queue, click any node or array slot to inspect its parent/child indices, and watch 'Out: 4 → 8 → 12' pop out in exact priority order.",
+  },
 };
 
 const DEFAULT_NOTE: ModuleNote = {

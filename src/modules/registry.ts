@@ -20,8 +20,7 @@ export const LAB_MODULES: readonly LabModuleMeta[] = [
     title: "Binary Heap",
     shortTitle: "Heap / PQ",
     tagline: "Array-backed tree showing sift-up and sift-down priority invariants.",
-    status: "planned",
-    badge: "Next",
+    status: "ready",
   },
   {
     id: "trie",
@@ -29,6 +28,7 @@ export const LAB_MODULES: readonly LabModuleMeta[] = [
     shortTitle: "Trie",
     tagline: "Live autocomplete prefix branching and shared-path compression.",
     status: "planned",
+    badge: "Next",
   },
   {
     id: "union-find",
