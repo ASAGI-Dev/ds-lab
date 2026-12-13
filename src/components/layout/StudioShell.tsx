@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
-import { FlaskConical, Moon, Sun, Volume2, VolumeX } from "lucide-react";
+import { FlaskConical, Volume2, VolumeX } from "lucide-react";
 import type { ThemeId } from "../../core/theme/useTheme";
 import { cn } from "../../core/utils/cn";
 import { LAB_MODULES, type LabModuleId } from "../../modules/registry";
+import { ThemePicker } from "../ui/ThemePicker";
+import { StudioFooter } from "./StudioFooter";
 
 interface StudioShellProps {
   readonly activeModuleId: LabModuleId;
   readonly onSelectModule: (id: LabModuleId) => void;
   readonly theme: ThemeId;
-  readonly onToggleTheme: () => void;
+  readonly onSelectTheme: (theme: ThemeId) => void;
   readonly soundEnabled: boolean;
   readonly onToggleSound: () => void;
   readonly children: ReactNode;
@@ -18,7 +20,7 @@ export function StudioShell({
   activeModuleId,
   onSelectModule,
   theme,
-  onToggleTheme,
+  onSelectTheme,
   soundEnabled,
   onToggleSound,
   children,
@@ -26,11 +28,11 @@ export function StudioShell({
   return (
     <div className="min-h-dvh flex flex-col bg-app text-ink">
       {/* Studio Top Bar */}
-      <header className="sticky top-0 z-30 border-b border-line bg-panel/85 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-line bg-panel/90 backdrop-blur-md">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           {/* Brand */}
           <div className="flex items-center gap-2.5 shrink-0">
-            <div className="h-8 w-8 rounded-lg bg-accent-soft border border-accent/25 flex items-center justify-center text-accent">
+            <div className="h-8 w-8 rounded-[var(--radius-control)] bg-accent-soft border border-accent/25 flex items-center justify-center text-accent">
               <FlaskConical className="h-4 w-4" />
             </div>
             <div className="leading-tight">
@@ -63,9 +65,13 @@ export function StudioShell({
                   type="button"
                   disabled={isPlanned}
                   onClick={() => onSelectModule(mod.id)}
-                  title={isPlanned ? `${mod.title} — coming in a future milestone` : mod.tagline}
+                  title={
+                    isPlanned
+                      ? `${mod.title} — coming in a future milestone`
+                      : mod.tagline
+                  }
                   className={cn(
-                    "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition-colors shrink-0",
+                    "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--radius-control)] text-xs font-medium whitespace-nowrap transition-colors shrink-0",
                     isActive
                       ? "bg-subtle text-ink shadow-xs border border-line-strong/60"
                       : isPlanned
@@ -87,7 +93,7 @@ export function StudioShell({
           {/* Right Controls */}
           <div className="flex items-center gap-2 shrink-0">
             <span
-              className="hidden lg:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-subtle text-[11px] font-mono text-ink-muted"
+              className="hidden xl:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-subtle text-[11px] font-mono text-ink-muted"
               title="Keyboard shortcuts: Space to play/pause, Left/Right to step, Shift+Arrow to jump operations"
             >
               Space · ← →
@@ -96,10 +102,16 @@ export function StudioShell({
             <button
               type="button"
               onClick={onToggleSound}
-              aria-label={soundEnabled ? "Mute sound effects" : "Enable sound effects"}
-              title={soundEnabled ? "Sound: On (click to mute)" : "Sound: Off (click to unmute)"}
+              aria-label={
+                soundEnabled ? "Mute sound effects" : "Enable sound effects"
+              }
+              title={
+                soundEnabled
+                  ? "Sound: On (click to mute)"
+                  : "Sound: Off (click to unmute)"
+              }
               className={cn(
-                "inline-flex h-8 w-8 items-center justify-center rounded-lg border transition-colors",
+                "inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border transition-colors",
                 soundEnabled
                   ? "border-line bg-panel text-ink-secondary hover:text-ink hover:bg-subtle"
                   : "border-line bg-subtle/60 text-ink-muted hover:text-ink",
@@ -112,19 +124,7 @@ export function StudioShell({
               )}
             </button>
 
-            <button
-              type="button"
-              onClick={onToggleTheme}
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-panel text-ink-secondary hover:text-ink hover:bg-subtle transition-colors"
-            >
-              {theme === "dark" ? (
-                <Sun className="h-4 w-4" />
-              ) : (
-                <Moon className="h-4 w-4" />
-              )}
-            </button>
+            <ThemePicker theme={theme} onSelectTheme={onSelectTheme} />
           </div>
         </div>
       </header>
@@ -133,6 +133,9 @@ export function StudioShell({
       <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 py-4 sm:py-5 flex flex-col min-h-0">
         {children}
       </main>
+
+      {/* Quiet Lab Notebook & Open-Source Feedback Footer */}
+      <StudioFooter activeModuleId={activeModuleId} />
     </div>
   );
 }

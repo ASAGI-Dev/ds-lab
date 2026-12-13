@@ -1,21 +1,58 @@
 import { useCallback, useEffect, useState } from "react";
 
-export const AVAILABLE_THEMES = ["dark", "light"] as const;
-export type ThemeId = (typeof AVAILABLE_THEMES)[number];
+export const THEME_OPTIONS = [
+  {
+    id: "dark",
+    label: "Studio Dark",
+    tagline: "Crisp low-glare minimal",
+    swatches: ["#0c0e13", "#141821", "#60a5fa"],
+  },
+  {
+    id: "light",
+    label: "Studio Light",
+    tagline: "Clean daylight paper",
+    swatches: ["#f6f7f9", "#ffffff", "#2563eb"],
+  },
+  {
+    id: "playful",
+    label: "Playful Pop",
+    tagline: "Cartoon ink & hard shadows",
+    swatches: ["#fdf6e7", "#18181b", "#e11d48"],
+  },
+  {
+    id: "blueprint",
+    label: "Blueprint",
+    tagline: "Tactical drafting grid",
+    swatches: ["#071320", "#0d2036", "#38bdf8"],
+  },
+] as const;
+
+export type ThemeId = (typeof THEME_OPTIONS)[number]["id"];
 
 const STORAGE_KEY = "ds-lab-theme";
+
+function isThemeId(value: string | null): value is ThemeId {
+  return (
+    value === "dark" ||
+    value === "light" ||
+    value === "playful" ||
+    value === "blueprint"
+  );
+}
 
 function readInitialTheme(): ThemeId {
   if (typeof window === "undefined") return "dark";
   const attr = document.documentElement.getAttribute("data-theme");
-  if (attr === "light" || attr === "dark") return attr;
+  if (isThemeId(attr)) return attr;
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === "light" || saved === "dark") return saved;
+    if (isThemeId(saved)) return saved;
   } catch {
-    // Ignore storage access errors in restricted contexts
+    // Ignore restricted storage
   }
-  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  return window.matchMedia("(prefers-color-scheme: light)").matches
+    ? "light"
+    : "dark";
 }
 
 export function useTheme() {
@@ -26,7 +63,7 @@ export function useTheme() {
     try {
       window.localStorage.setItem(STORAGE_KEY, theme);
     } catch {
-      // Ignore storage access errors
+      // Ignore restricted storage
     }
   }, [theme]);
 
@@ -34,9 +71,12 @@ export function useTheme() {
     setThemeState(next);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === "dark" ? "light" : "dark"));
+  const cycleTheme = useCallback(() => {
+    setThemeState((prev) => {
+      const idx = THEME_OPTIONS.findIndex((t) => t.id === prev);
+      return THEME_OPTIONS[(idx + 1) % THEME_OPTIONS.length].id;
+    });
   }, []);
 
-  return { theme, setTheme, toggleTheme };
+  return { theme, setTheme, cycleTheme };
 }

@@ -447,6 +447,7 @@ export function LruCanvas({
                     fill={paint.fill}
                     stroke={paint.stroke}
                     strokeWidth={paint.strokeWidth}
+                    className="studio-svg-entity"
                   />
 
                   {/* Top metadata strip: memory address + index */}
@@ -619,6 +620,7 @@ export function LruCanvas({
                       fill={fill}
                       stroke={stroke}
                       strokeWidth={isActive ? 2 : 1.25}
+                      className="studio-svg-entity"
                     />
                     {/* Top port dot */}
                     <circle

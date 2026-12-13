@@ -309,6 +309,7 @@ export function TreeCanvas({
                       fill={paint.fill}
                       stroke={paint.stroke}
                       strokeWidth={paint.strokeWidth}
+                      className="studio-svg-entity"
                     />
 
                     {/* Node numeric value */}

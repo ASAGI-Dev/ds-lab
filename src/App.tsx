@@ -11,14 +11,9 @@ import type { LabModuleId } from "./modules/registry";
 const LruCacheModule = lazy(() => import("./modules/lru-cache/LruCacheModule"));
 
 export function App() {
-  const { theme, toggleTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   const { soundEnabled, toggleSound } = useSound();
   const [activeModuleId, setActiveModuleId] = useState<LabModuleId>("bst-avl");
-
-  const handleToggleTheme = () => {
-    soundEngine.playClick(theme === "dark" ? 1.1 : 0.9);
-    toggleTheme();
-  };
 
   const handleSelectModule = (id: LabModuleId) => {
     if (id === activeModuleId) return;
@@ -32,7 +27,7 @@ export function App() {
         activeModuleId={activeModuleId}
         onSelectModule={handleSelectModule}
         theme={theme}
-        onToggleTheme={handleToggleTheme}
+        onSelectTheme={setTheme}
         soundEnabled={soundEnabled}
         onToggleSound={toggleSound}
       >
