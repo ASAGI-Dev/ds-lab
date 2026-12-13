@@ -1,0 +1,75 @@
+@import "tailwindcss";
+@import "./styles/themes.css";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-app: var(--surface-app);
+  --color-canvas: var(--surface-canvas);
+  --color-panel: var(--surface-panel);
+  --color-subtle: var(--surface-subtle);
+  --color-elevated: var(--surface-elevated);
+
+  --color-line: var(--border-subtle);
+  --color-line-strong: var(--border-strong);
+
+  --color-ink: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+
+  --color-success: var(--state-success);
+  --color-success-soft: var(--state-success-soft);
+  --color-warn: var(--state-warn);
+  --color-warn-soft: var(--state-warn-soft);
+  --color-danger: var(--state-danger);
+  --color-danger-soft: var(--state-danger-soft);
+  --color-rotate: var(--state-rotate);
+  --color-rotate-soft: var(--state-rotate-soft);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-color: var(--border-subtle);
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--surface-app);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+.studio-dot-grid {
+  background-color: var(--surface-canvas);
+  background-image: radial-gradient(circle, var(--canvas-dot) 1.1px, transparent 1.1px);
+  background-size: 22px 22px;
+}

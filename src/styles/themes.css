@@ -1,0 +1,101 @@
+/*
+ * DS-Lab Semantic Theme Registry
+ * ------------------------------------------------------------
+ * Adding future themes (e.g. [data-theme="tactical"] or [data-theme="playful"])
+ * only requires adding a token block here—zero component edits needed.
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --surface-app: #f6f7f9;
+  --surface-canvas: #ffffff;
+  --surface-panel: #ffffff;
+  --surface-subtle: #eff1f5;
+  --surface-elevated: #ffffff;
+  --canvas-dot: #d6dbe4;
+
+  /* Borders */
+  --border-subtle: #e4e7ee;
+  --border-strong: #cbd2df;
+
+  /* Typography */
+  --ink-primary: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #7c8799;
+
+  /* Brand & Semantic Accents */
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.11);
+  --accent-ink: #1d4ed8;
+
+  --state-success: #059669;
+  --state-success-soft: rgba(5, 150, 105, 0.12);
+  --state-warn: #d97706;
+  --state-warn-soft: rgba(217, 119, 6, 0.14);
+  --state-danger: #dc2626;
+  --state-danger-soft: rgba(220, 38, 38, 0.12);
+  --state-rotate: #7c3aed;
+  --state-rotate-soft: rgba(124, 58, 237, 0.13);
+
+  /* Graph / Node Tokens */
+  --node-fill: #ffffff;
+  --node-stroke: #94a3b8;
+  --node-text: #0f172a;
+  --edge-stroke: #cbd5e1;
+  --edge-active: #2563eb;
+
+  /* Shape & Elevation (ready for style-shifting themes later) */
+  --radius-panel: 14px;
+  --radius-control: 10px;
+  --shadow-panel: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px rgba(15, 23, 42, 0.04);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --surface-app: #0c0e13;
+  --surface-canvas: #10131a;
+  --surface-panel: #141821;
+  --surface-subtle: #1c2230;
+  --surface-elevated: #1e2536;
+  --canvas-dot: #232a3b;
+
+  /* Borders */
+  --border-subtle: #222938;
+  --border-strong: #323c52;
+
+  /* Typography */
+  --ink-primary: #f1f5f9;
+  --ink-secondary: #9aa6bc;
+  --ink-muted: #69758c;
+
+  /* Brand & Semantic Accents */
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --accent-ink: #93c5fd;
+
+  --state-success: #34d399;
+  --state-success-soft: rgba(52, 211, 153, 0.15);
+  --state-warn: #fbbf24;
+  --state-warn-soft: rgba(251, 191, 36, 0.16);
+  --state-danger: #f87171;
+  --state-danger-soft: rgba(248, 113, 113, 0.16);
+  --state-rotate: #a78bfa;
+  --state-rotate-soft: rgba(167, 139, 250, 0.18);
+
+  /* Graph / Node Tokens */
+  --node-fill: #171c28;
+  --node-stroke: #475569;
+  --node-text: #f8fafc;
+  --edge-stroke: #2f394e;
+  --edge-active: #60a5fa;
+
+  /* Shape & Elevation */
+  --radius-panel: 14px;
+  --radius-control: 10px;
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 28px rgba(0, 0, 0, 0.28);
+}
