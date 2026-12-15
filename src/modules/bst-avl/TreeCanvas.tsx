@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { InteractiveViewport } from "../../components/ui/InteractiveViewport";
 import type { StepFrame } from "../../core/engine/types";
 import { computeTreeLayout, NODE_RADIUS } from "./layout";
 import type { TreeState } from "./types";
@@ -16,6 +17,7 @@ interface TreeCanvasProps {
   readonly showBalanceFactors: boolean;
   readonly selectedNodeId: string | null;
   readonly onSelectNode: (nodeId: string | null) => void;
+  readonly className?: string;
 }
 
 type NodeTone =
@@ -93,6 +95,7 @@ export function TreeCanvas({
   showBalanceFactors,
   selectedNodeId,
   onSelectNode,
+  className,
 }: TreeCanvasProps) {
   const layout = useMemo(() => computeTreeLayout(frame.state), [frame.state]);
   const { highlights } = frame;
@@ -114,9 +117,10 @@ export function TreeCanvas({
   const viewBoxStr = `${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`;
 
   return (
-    <div
-      className="relative w-full h-full min-h-[380px] sm:min-h-[450px] studio-dot-grid select-none overflow-hidden"
-      onClick={() => onSelectNode(null)}
+    <InteractiveViewport
+      className={className ?? "min-h-[380px] sm:min-h-[450px]"}
+      compact={Boolean(className)}
+      onBackgroundClick={() => onSelectNode(null)}
     >
       {layout.nodes.length === 0 ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center pointer-events-none">
@@ -373,6 +377,6 @@ export function TreeCanvas({
           </g>
         </svg>
       )}
-    </div>
+    </InteractiveViewport>
   );
 }

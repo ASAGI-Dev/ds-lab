@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
+import { InteractiveViewport } from "../../components/ui/InteractiveViewport";
 import type { StepFrame } from "../../core/engine/types";
 import type { LruState } from "./types";
 
@@ -24,6 +25,7 @@ interface LruCanvasProps {
   readonly frame: StepFrame<LruState>;
   readonly selectedNodeId: string | null;
   readonly onSelectNode: (id: string | null) => void;
+  readonly className?: string;
 }
 
 type CardTone = "default" | "active" | "pivot" | "success" | "danger";
@@ -88,6 +90,7 @@ export function LruCanvas({
   frame,
   selectedNodeId,
   onSelectNode,
+  className,
 }: LruCanvasProps) {
   const { state, highlights } = frame;
   const slots = Math.max(state.capacity, state.order.length);
@@ -124,9 +127,10 @@ export function LruCanvas({
   const headCenterX = state.order.length > 0 ? startX + CARD_W / 2 : null;
 
   return (
-    <div
-      className="relative w-full h-full min-h-[390px] sm:min-h-[450px] studio-dot-grid select-none overflow-hidden"
-      onClick={() => onSelectNode(null)}
+    <InteractiveViewport
+      className={className ?? "min-h-[390px] sm:min-h-[450px]"}
+      compact={Boolean(className)}
+      onBackgroundClick={() => onSelectNode(null)}
     >
       <svg
         viewBox={`0 0 ${viewW} ${viewH}`}
@@ -661,6 +665,6 @@ export function LruCanvas({
           )}
         </g>
       </svg>
-    </div>
+    </InteractiveViewport>
   );
 }

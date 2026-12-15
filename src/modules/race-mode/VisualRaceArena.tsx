@@ -400,12 +400,13 @@ export function VisualRaceArena() {
                   </span>
                 </div>
               </div>
-              <div className="h-[340px]">
+              <div className="h-[360px]">
                 <TreeCanvas
                   frame={treeFrame.state.leftFrame}
                   showBalanceFactors={false}
                   selectedNodeId={null}
                   onSelectNode={() => {}}
+                  className="min-h-0"
                 />
               </div>
             </div>
@@ -440,12 +441,13 @@ export function VisualRaceArena() {
                   </span>
                 </div>
               </div>
-              <div className="h-[340px]">
+              <div className="h-[360px]">
                 <TreeCanvas
                   frame={treeFrame.state.rightFrame}
                   showBalanceFactors={true}
                   selectedNodeId={null}
                   onSelectNode={() => {}}
+                  className="min-h-0"
                 />
               </div>
             </div>
@@ -503,11 +505,12 @@ export function VisualRaceArena() {
                   </span>
                 </div>
               </div>
-              <div className="h-[340px]">
+              <div className="h-[360px]">
                 <LruCanvas
                   frame={cacheFrame.state.leftFrame}
                   selectedNodeId={null}
                   onSelectNode={() => {}}
+                  className="min-h-0"
                 />
               </div>
             </div>
@@ -546,11 +549,12 @@ export function VisualRaceArena() {
                   </span>
                 </div>
               </div>
-              <div className="h-[340px]">
+              <div className="h-[360px]">
                 <LruCanvas
                   frame={cacheFrame.state.rightFrame}
                   selectedNodeId={null}
                   onSelectNode={() => {}}
+                  className="min-h-0"
                 />
               </div>
             </div>

@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { InteractiveViewport } from "../../components/ui/InteractiveViewport";
 import type { StepFrame } from "../../core/engine/types";
 import {
   computeUfForestLayout,
@@ -125,9 +126,9 @@ export function UnionFindCanvas({
   const rankRowY = 384;
 
   return (
-    <div
-      className="relative w-full h-full min-h-[410px] sm:min-h-[470px] studio-dot-grid select-none overflow-hidden"
-      onClick={() => onSelectIndex(null)}
+    <InteractiveViewport
+      className="min-h-[410px] sm:min-h-[470px]"
+      onBackgroundClick={() => onSelectIndex(null)}
     >
       <svg
         viewBox={`0 0 ${UF_VIEW_W} ${UF_VIEW_H}`}
@@ -552,6 +553,6 @@ export function UnionFindCanvas({
           })}
         </g>
       </svg>
-    </div>
+    </InteractiveViewport>
   );
 }

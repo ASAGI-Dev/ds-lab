@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { InteractiveViewport } from "../../components/ui/InteractiveViewport";
 import type { StepFrame } from "../../core/engine/types";
 import { computeTrieLayout, TRIE_NODE_R } from "./layout";
 import { queryTriePrefix, type TrieState } from "./types";
@@ -127,9 +128,9 @@ export function TrieCanvas({
   const viewBoxStr = `${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`;
 
   return (
-    <div
-      className="relative w-full h-full min-h-[390px] sm:min-h-[455px] studio-dot-grid select-none overflow-hidden"
-      onClick={() => onSelectNode(null)}
+    <InteractiveViewport
+      className="min-h-[390px] sm:min-h-[455px]"
+      onBackgroundClick={() => onSelectNode(null)}
     >
       <svg
         viewBox={viewBoxStr}
@@ -324,6 +325,6 @@ export function TrieCanvas({
           </AnimatePresence>
         </g>
       </svg>
-    </div>
+    </InteractiveViewport>
   );
 }

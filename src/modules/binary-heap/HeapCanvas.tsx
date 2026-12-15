@@ -1,4 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
+import { InteractiveViewport } from "../../components/ui/InteractiveViewport";
 import type { StepFrame } from "../../core/engine/types";
 import {
   getLeftChildIndex,
@@ -127,9 +128,9 @@ export function HeapCanvas({
   const getCellCenterX = (idx: number) => getCellX(idx) + cellW / 2;
 
   return (
-    <div
-      className="relative w-full h-full min-h-[410px] sm:min-h-[470px] studio-dot-grid select-none overflow-hidden"
-      onClick={() => onSelectItem(null)}
+    <InteractiveViewport
+      className="min-h-[410px] sm:min-h-[470px]"
+      onBackgroundClick={() => onSelectItem(null)}
     >
       <svg
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -487,6 +488,6 @@ export function HeapCanvas({
           </AnimatePresence>
         </g>
       </svg>
-    </div>
+    </InteractiveViewport>
   );
 }
