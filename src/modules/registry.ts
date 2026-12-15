@@ -27,8 +27,7 @@ export const LAB_MODULES: readonly LabModuleMeta[] = [
     title: "Prefix Trie",
     shortTitle: "Trie",
     tagline: "Live autocomplete prefix branching and shared-path compression.",
-    status: "planned",
-    badge: "Next",
+    status: "ready",
   },
   {
     id: "union-find",
@@ -36,6 +35,7 @@ export const LAB_MODULES: readonly LabModuleMeta[] = [
     shortTitle: "Disjoint Set",
     tagline: "Union by rank and path compression flattening forest height.",
     status: "planned",
+    badge: "Next",
   },
   {
     id: "race-mode",

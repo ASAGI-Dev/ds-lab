@@ -25,6 +25,12 @@ const LAB_NOTES: Partial<Record<LabModuleId, ModuleNote>> = {
     recommendation:
       "Run Dijkstra Shortest-Path Queue, click any node or array slot to inspect its parent/child indices, and watch 'Out: 4 → 8 → 12' pop out in exact priority order.",
   },
+  trie: {
+    authorNote:
+      "Not a binary tree! Each node branches into up to 26 letter keys so words like 'car', 'card', and 'care' merge into one shared prefix trunk — giving O(L) autocomplete no matter how huge the dictionary grows.",
+    recommendation:
+      "Type 'ca' into the Live Autocomplete bar on the left to watch matching paths glow in real time, then run Safe Shared-Prefix Delete to see why deleting 'code' never breaks 'coder'.",
+  },
 };
 
 const DEFAULT_NOTE: ModuleNote = {

@@ -12,6 +12,7 @@ const LruCacheModule = lazy(() => import("./modules/lru-cache/LruCacheModule"));
 const BinaryHeapModule = lazy(
   () => import("./modules/binary-heap/BinaryHeapModule"),
 );
+const TrieModule = lazy(() => import("./modules/trie/TrieModule"));
 
 export function App() {
   const { theme, setTheme } = useTheme();
@@ -55,6 +56,17 @@ export function App() {
             }
           >
             <BinaryHeapModule />
+          </Suspense>
+        )}
+        {activeModuleId === "trie" && (
+          <Suspense
+            fallback={
+              <div className="flex-1 flex items-center justify-center text-xs font-mono text-ink-muted">
+                Loading Prefix Trie Lab…
+              </div>
+            }
+          >
+            <TrieModule />
           </Suspense>
         )}
       </StudioShell>
