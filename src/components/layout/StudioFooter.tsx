@@ -37,6 +37,12 @@ const LAB_NOTES: Partial<Record<LabModuleId, ModuleNote>> = {
     recommendation:
       "Run Path Compression Snap! to watch node 7 snap directly into root 0, then try Worst-Case Chain and flip Naive ↔ Optimized to see the depth difference.",
   },
+  "race-mode": {
+    authorNote:
+      "Small animations build intuition, and real CPU timings prove why it matters at scale. Every benchmark runs off the main thread in a Web Worker while ECharts stays cleanly lazy-loaded inside this tab.",
+    recommendation:
+      "Start with Hot Key 'A' Massacre (FIFO vs. LRU) to see Hit Rate diverge live, then switch to 'Real CPU Benchmark' on Sorted Keys (1K → 15K) to measure actual ms on your machine.",
+  },
 };
 
 const DEFAULT_NOTE: ModuleNote = {

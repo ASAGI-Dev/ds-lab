@@ -40,9 +40,8 @@ export const LAB_MODULES: readonly LabModuleMeta[] = [
     id: "race-mode",
     title: "Side-by-Side Race",
     shortTitle: "Race Mode",
-    tagline: "Feed the same workload into two structures and compare live counters.",
-    status: "planned",
-    badge: "Next",
+    tagline: "Feed the same workload into two structures and run real Web Worker CPU benchmarks.",
+    status: "ready",
   },
 ] as const;
 

@@ -16,6 +16,7 @@ const TrieModule = lazy(() => import("./modules/trie/TrieModule"));
 const UnionFindModule = lazy(
   () => import("./modules/union-find/UnionFindModule"),
 );
+const RaceModeModule = lazy(() => import("./modules/race-mode/RaceModeModule"));
 
 export function App() {
   const { theme, setTheme } = useTheme();
@@ -81,6 +82,17 @@ export function App() {
             }
           >
             <UnionFindModule />
+          </Suspense>
+        )}
+        {activeModuleId === "race-mode" && (
+          <Suspense
+            fallback={
+              <div className="flex-1 flex items-center justify-center text-xs font-mono text-ink-muted">
+                Loading Race Mode &amp; Benchmark Arena…
+              </div>
+            }
+          >
+            <RaceModeModule />
           </Suspense>
         )}
       </StudioShell>
