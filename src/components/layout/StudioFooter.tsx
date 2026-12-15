@@ -31,6 +31,12 @@ const LAB_NOTES: Partial<Record<LabModuleId, ModuleNote>> = {
     recommendation:
       "Type 'ca' into the Live Autocomplete bar on the left to watch matching paths glow in real time, then run Safe Shared-Prefix Delete to see why deleting 'code' never breaks 'coder'.",
   },
+  "union-find": {
+    authorNote:
+      "Tracks connected groups using just two tiny flat arrays (parent[] and rank[]). Path Compression acts like caching the route straight to the root — turning deep chains into flat 1-hop fans.",
+    recommendation:
+      "Run Path Compression Snap! to watch node 7 snap directly into root 0, then try Worst-Case Chain and flip Naive ↔ Optimized to see the depth difference.",
+  },
 };
 
 const DEFAULT_NOTE: ModuleNote = {

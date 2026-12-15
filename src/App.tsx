@@ -13,6 +13,9 @@ const BinaryHeapModule = lazy(
   () => import("./modules/binary-heap/BinaryHeapModule"),
 );
 const TrieModule = lazy(() => import("./modules/trie/TrieModule"));
+const UnionFindModule = lazy(
+  () => import("./modules/union-find/UnionFindModule"),
+);
 
 export function App() {
   const { theme, setTheme } = useTheme();
@@ -67,6 +70,17 @@ export function App() {
             }
           >
             <TrieModule />
+          </Suspense>
+        )}
+        {activeModuleId === "union-find" && (
+          <Suspense
+            fallback={
+              <div className="flex-1 flex items-center justify-center text-xs font-mono text-ink-muted">
+                Loading Union-Find Lab…
+              </div>
+            }
+          >
+            <UnionFindModule />
           </Suspense>
         )}
       </StudioShell>

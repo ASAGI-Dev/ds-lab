@@ -34,8 +34,7 @@ export const LAB_MODULES: readonly LabModuleMeta[] = [
     title: "Union-Find",
     shortTitle: "Disjoint Set",
     tagline: "Union by rank and path compression flattening forest height.",
-    status: "planned",
-    badge: "Next",
+    status: "ready",
   },
   {
     id: "race-mode",
@@ -43,7 +42,7 @@ export const LAB_MODULES: readonly LabModuleMeta[] = [
     shortTitle: "Race Mode",
     tagline: "Feed the same workload into two structures and compare live counters.",
     status: "planned",
-    badge: "Signature",
+    badge: "Next",
   },
 ] as const;
 
