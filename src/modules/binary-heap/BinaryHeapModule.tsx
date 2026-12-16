@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { LabWorkspace } from "../../components/layout/LabWorkspace";
 import { TimelinePlayer } from "../../components/player/TimelinePlayer";
 import { soundEngine } from "../../core/audio/soundEngine";
 import { useTimelinePlayer } from "../../core/engine/useTimelinePlayer";
@@ -144,26 +145,27 @@ export function BinaryHeapModule() {
   const swaps = currentFrame.metrics.extra?.swaps ?? 0;
 
   return (
-    <div className="flex-1 grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] gap-4 items-start">
-      {/* Left Control Rail */}
-      <HeapControls
-        mode={mode}
-        onChangeMode={handleChangeMode}
-        onRunOp={handleRunOp}
-        onRunPreset={handleRunPreset}
-        onClear={handleClear}
-        onPushRandom={handlePushRandom}
-        markers={player.markers}
-        activeOpIndex={currentFrame.opIndex}
-        onJumpToFrame={player.seek}
-        inputValue={inputValue}
-        onInputChange={setInputValue}
-        currentSize={items.length}
-        hasOps={ops.length > 0}
-      />
-
-      {/* Right Stage */}
-      <div className="flex flex-col gap-3.5 min-w-0">
+    <LabWorkspace
+      player={player}
+      controls={
+        <HeapControls
+          mode={mode}
+          onChangeMode={handleChangeMode}
+          onRunOp={handleRunOp}
+          onRunPreset={handleRunPreset}
+          onClear={handleClear}
+          onPushRandom={handlePushRandom}
+          markers={player.markers}
+          activeOpIndex={currentFrame.opIndex}
+          onJumpToFrame={player.seek}
+          inputValue={inputValue}
+          onInputChange={setInputValue}
+          currentSize={items.length}
+          hasOps={ops.length > 0}
+        />
+      }
+      stage={({ transcriptOpen, onToggleTranscript }) => (
+        <>
         <div className="relative rounded-[var(--radius-panel)] border border-line bg-canvas shadow-[var(--shadow-panel)] overflow-hidden flex flex-col">
           {/* Live Telemetry HUD */}
           <div className="z-10 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-line bg-panel/75 backdrop-blur-xs">
@@ -249,7 +251,11 @@ export function BinaryHeapModule() {
         </div>
 
         {/* Reusable Time-Travel Execution Player */}
-        <TimelinePlayer player={player} />
+        <TimelinePlayer
+          player={player}
+          transcriptOpen={transcriptOpen}
+          onToggleTranscript={onToggleTranscript}
+        />
 
         {/* Under the Hood: Flat Array Math & Why Heap != BST */}
         <HeapUnderTheHoodPanel
@@ -257,8 +263,9 @@ export function BinaryHeapModule() {
           selectedItemId={selectedItemId}
           onSelectItem={setSelectedItemId}
         />
-      </div>
-    </div>
+        </>
+      )}
+    />
   );
 }
 

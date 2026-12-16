@@ -29,7 +29,7 @@ export function StudioShell({
     <div className="min-h-dvh flex flex-col bg-app text-ink">
       {/* Studio Top Bar */}
       <header className="sticky top-0 z-30 border-b border-line bg-panel/90 backdrop-blur-md">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1720px] px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           {/* Brand */}
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="h-8 w-8 rounded-[var(--radius-control)] bg-accent-soft border border-accent/25 flex items-center justify-center text-accent">
@@ -130,7 +130,7 @@ export function StudioShell({
       </header>
 
       {/* Main Studio Workspace */}
-      <main className="flex-1 mx-auto w-full max-w-[1440px] px-4 sm:px-6 py-4 sm:py-5 flex flex-col min-h-0">
+      <main className="flex-1 mx-auto w-full max-w-[1720px] px-4 sm:px-6 py-4 sm:py-5 flex flex-col min-h-0">
         {children}
       </main>
 

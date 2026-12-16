@@ -37,6 +37,12 @@ const LAB_NOTES: Partial<Record<LabModuleId, ModuleNote>> = {
     recommendation:
       "Run Path Compression Snap! to watch node 7 snap directly into root 0, then try Worst-Case Chain and flip Naive ↔ Optimized to see the depth difference.",
   },
+  sorting: {
+    authorNote:
+      "Our v1.1 Sorting Lab kicks off with Lomuto QuickSort — watch the horizontal pivot threshold line split bars in-place, locking each pivot into its permanent sorted seat.",
+    recommendation:
+      "Compare Random Unsorted (10) against Reverse Worst Case (8) to see why production QuickSort randomizes its pivot, and hover underlined code in Reference Code (TS) for inline tips!",
+  },
   "race-mode": {
     authorNote:
       "Small animations build intuition, and real CPU timings prove why it matters at scale. Every benchmark runs off the main thread in a Web Worker while ECharts stays cleanly lazy-loaded inside this tab.",
@@ -61,7 +67,7 @@ export function StudioFooter({ activeModuleId }: StudioFooterProps) {
 
   return (
     <footer className="mt-8 border-t border-line bg-panel/55">
-      <div className="mx-auto max-w-[1440px] px-4 sm:px-6 py-5 space-y-4">
+      <div className="mx-auto max-w-[1720px] px-4 sm:px-6 py-5 space-y-4">
         {/* Quiet Lab Notebook Strip */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="rounded-[var(--radius-panel)] border border-line bg-panel px-3.5 py-3 shadow-[var(--shadow-panel)]">

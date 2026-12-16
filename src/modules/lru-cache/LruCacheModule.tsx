@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
+import { LabWorkspace } from "../../components/layout/LabWorkspace";
 import { TimelinePlayer } from "../../components/player/TimelinePlayer";
 import { soundEngine } from "../../core/audio/soundEngine";
 import { useTimelinePlayer } from "../../core/engine/useTimelinePlayer";
@@ -135,27 +136,28 @@ export function LruCacheModule() {
   const isFull = currentFrame.state.order.length >= currentFrame.state.capacity;
 
   return (
-    <div className="flex-1 grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] gap-4 items-start">
-      {/* Left Control Rail */}
-      <LruControls
-        capacity={capacity}
-        onChangeCapacity={handleChangeCapacity}
-        onRunOp={handleRunOp}
-        onRunPreset={handleRunPreset}
-        onClear={handleClear}
-        onQuickPutRandom={handleQuickPutRandom}
-        markers={player.markers}
-        activeOpIndex={currentFrame.opIndex}
-        onJumpToFrame={player.seek}
-        keyInput={keyInput}
-        valueInput={valueInput}
-        onKeyChange={setKeyInput}
-        onValueChange={setValueInput}
-        hasOps={ops.length > 0}
-      />
-
-      {/* Right Stage */}
-      <div className="flex flex-col gap-3.5 min-w-0">
+    <LabWorkspace
+      player={player}
+      controls={
+        <LruControls
+          capacity={capacity}
+          onChangeCapacity={handleChangeCapacity}
+          onRunOp={handleRunOp}
+          onRunPreset={handleRunPreset}
+          onClear={handleClear}
+          onQuickPutRandom={handleQuickPutRandom}
+          markers={player.markers}
+          activeOpIndex={currentFrame.opIndex}
+          onJumpToFrame={player.seek}
+          keyInput={keyInput}
+          valueInput={valueInput}
+          onKeyChange={setKeyInput}
+          onValueChange={setValueInput}
+          hasOps={ops.length > 0}
+        />
+      }
+      stage={({ transcriptOpen, onToggleTranscript }) => (
+        <>
         <div className="relative rounded-[var(--radius-panel)] border border-line bg-canvas shadow-[var(--shadow-panel)] overflow-hidden flex flex-col">
           {/* Live Telemetry HUD */}
           <div className="z-10 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-line bg-panel/75 backdrop-blur-xs">
@@ -255,7 +257,11 @@ export function LruCacheModule() {
         </div>
 
         {/* Reusable Time-Travel Execution Player */}
-        <TimelinePlayer player={player} />
+        <TimelinePlayer
+          player={player}
+          transcriptOpen={transcriptOpen}
+          onToggleTranscript={onToggleTranscript}
+        />
 
         {/* Under the Hood & Why Two Structures */}
         <LruUnderTheHoodPanel
@@ -268,8 +274,9 @@ export function LruCacheModule() {
             }
           }}
         />
-      </div>
-    </div>
+        </>
+      )}
+    />
   );
 }
 

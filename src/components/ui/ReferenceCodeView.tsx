@@ -1,15 +1,51 @@
 import { useState, type ReactNode } from "react";
-import { Check, Copy, Cpu, FileCode2, ThumbsDown, ThumbsUp } from "lucide-react";
+import {
+  autoUpdate,
+  flip,
+  FloatingPortal,
+  offset,
+  safePolygon,
+  shift,
+  useClick,
+  useDismiss,
+  useFloating,
+  useHover,
+  useInteractions,
+  useRole,
+} from "@floating-ui/react";
+import {
+  Check,
+  Copy,
+  Cpu,
+  FileCode2,
+  Sparkles,
+  ThumbsDown,
+  ThumbsUp,
+} from "lucide-react";
 import { soundEngine } from "../../core/audio/soundEngine";
 import { cn } from "../../core/utils/cn";
+
+export interface CodeTip {
+  /** Exact expression or token in the code line to underline & annotate. */
+  readonly match: string;
+  readonly title: string;
+  readonly badge?: string;
+  /** Stacked explanatory notes rendered inside the Floating UI popover. */
+  readonly notes: readonly string[];
+}
 
 export interface CodeFileTab {
   readonly filename: string;
   readonly code: string;
+  readonly tips?: readonly CodeTip[];
 }
 
 export interface StructureReferenceSpec {
-  readonly complexity: readonly { readonly op: string; readonly avg: string; readonly worst: string }[];
+  readonly complexity: readonly {
+    readonly op: string;
+    readonly avg: string;
+    readonly worst: string;
+  }[];
   readonly memoryModel: string;
   readonly strengths: readonly string[];
   readonly tradeoffs: readonly string[];
@@ -39,6 +75,7 @@ const TS_KEYWORDS = new Set([
   "of",
   "in",
   "export",
+  "function",
 ]);
 
 const TS_TYPES = new Set([
@@ -55,23 +92,18 @@ const TS_TYPES = new Set([
   "TrieNode",
 ]);
 
-/** Lightweight zero-dependency TypeScript line highlighter using Studio theme tokens. */
-function highlightTsLine(line: string): ReactNode[] {
-  const commentIdx = line.indexOf("//");
-  const codePart = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
-  const commentPart = commentIdx >= 0 ? line.slice(commentIdx) : "";
-
+function highlightCodeSegment(segment: string, keyPrefix: string): ReactNode[] {
   const tokens: ReactNode[] = [];
   const regex = /("[^"]*"|'[^']*')|(\b\d+\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
   let key = 0;
 
-  while ((match = regex.exec(codePart)) !== null) {
+  while ((match = regex.exec(segment)) !== null) {
     if (match.index > lastIndex) {
       tokens.push(
-        <span key={key++} className="text-ink-muted">
-          {codePart.slice(lastIndex, match.index)}
+        <span key={`${keyPrefix}-${key++}`} className="text-ink-muted">
+          {segment.slice(lastIndex, match.index)}
         </span>,
       );
     }
@@ -79,60 +111,229 @@ function highlightTsLine(line: string): ReactNode[] {
     const [full, strLit, numLit, ident] = match;
     if (strLit) {
       tokens.push(
-        <span key={key++} className="text-success">
+        <span key={`${keyPrefix}-${key++}`} className="text-success">
           {strLit}
         </span>,
       );
     } else if (numLit) {
       tokens.push(
-        <span key={key++} className="text-warn">
+        <span key={`${keyPrefix}-${key++}`} className="text-warn">
           {numLit}
         </span>,
       );
     } else if (ident) {
       if (TS_KEYWORDS.has(ident)) {
         tokens.push(
-          <span key={key++} className="text-rotate font-medium">
+          <span
+            key={`${keyPrefix}-${key++}`}
+            className="text-rotate font-medium"
+          >
             {ident}
           </span>,
         );
       } else if (TS_TYPES.has(ident)) {
         tokens.push(
-          <span key={key++} className="text-accent-ink">
+          <span key={`${keyPrefix}-${key++}`} className="text-accent-ink">
             {ident}
           </span>,
         );
       } else {
         tokens.push(
-          <span key={key++} className="text-ink">
+          <span key={`${keyPrefix}-${key++}`} className="text-ink">
             {ident}
           </span>,
         );
       }
     } else {
-      tokens.push(<span key={key++}>{full}</span>);
+      tokens.push(<span key={`${keyPrefix}-${key++}`}>{full}</span>);
     }
 
     lastIndex = regex.lastIndex;
   }
 
-  if (lastIndex < codePart.length) {
+  if (lastIndex < segment.length) {
     tokens.push(
-      <span key={key++} className="text-ink-muted">
-        {codePart.slice(lastIndex)}
+      <span key={`${keyPrefix}-${key++}`} className="text-ink-muted">
+        {segment.slice(lastIndex)}
       </span>,
     );
   }
 
+  return tokens;
+}
+
+/** Floating UI hover/click popover for an annotated inline code token. */
+function InlineCodeTip({
+  tip,
+  children,
+}: {
+  readonly tip: CodeTip;
+  readonly children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+
+  const { refs, floatingStyles, context } = useFloating({
+    open,
+    onOpenChange: setOpen,
+    placement: "top",
+    whileElementsMounted: autoUpdate,
+    middleware: [
+      offset(8),
+      flip({ fallbackAxisSideDirection: "start", padding: 12 }),
+      shift({ padding: 12 }),
+    ],
+  });
+
+  const hover = useHover(context, {
+    delay: { open: 110, close: 90 },
+    handleClose: safePolygon(),
+  });
+  const click = useClick(context);
+  const dismiss = useDismiss(context);
+  const role = useRole(context, { role: "tooltip" });
+
+  const { getReferenceProps, getFloatingProps } = useInteractions([
+    hover,
+    click,
+    dismiss,
+    role,
+  ]);
+
+  return (
+    <>
+      <span
+        ref={refs.setReference}
+        {...getReferenceProps()}
+        tabIndex={0}
+        className={cn(
+          "inline rounded-xs px-0.5 cursor-help underline decoration-dotted decoration-accent underline-offset-[3px] transition-colors",
+          open ? "bg-accent-soft" : "bg-accent-soft/35 hover:bg-accent-soft/75",
+        )}
+      >
+        {children}
+      </span>
+
+      {open && (
+        <FloatingPortal>
+          <div
+            ref={refs.setFloating}
+            style={floatingStyles}
+            {...getFloatingProps()}
+            className="z-[70] w-72 max-w-[calc(100vw-24px)] rounded-[var(--radius-panel)] border border-line-strong bg-panel p-3 shadow-[var(--shadow-panel)] font-sans text-left"
+          >
+            <div className="flex items-center justify-between gap-2 mb-1.5">
+              <span className="text-xs font-semibold text-ink leading-tight">
+                {tip.title}
+              </span>
+              {tip.badge && (
+                <span className="px-1.5 py-0.5 rounded bg-accent-soft text-accent-ink font-mono text-[10px] font-semibold shrink-0">
+                  {tip.badge}
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-1.5">
+              {tip.notes.map((note, idx) => (
+                <p
+                  key={idx}
+                  className={cn(
+                    "text-[11.5px] leading-relaxed",
+                    idx === 0
+                      ? "text-ink-secondary"
+                      : "text-ink-muted pt-1.5 border-t border-line/70",
+                  )}
+                >
+                  {note}
+                </p>
+              ))}
+            </div>
+          </div>
+        </FloatingPortal>
+      )}
+    </>
+  );
+}
+
+/** Splits a TypeScript line around annotated tip expressions while preserving syntax coloring. */
+function renderHighlightedLine(
+  line: string,
+  lineIdx: number,
+  tips?: readonly CodeTip[],
+): ReactNode {
+  const commentIdx = line.indexOf("//");
+  const codePart = commentIdx >= 0 ? line.slice(0, commentIdx) : line;
+  const commentPart = commentIdx >= 0 ? line.slice(commentIdx) : "";
+
+  const nodes: ReactNode[] = [];
+
+  if (tips && tips.length > 0 && codePart.length > 0) {
+    // Find earliest non-overlapping tip matches in codePart
+    let cursor = 0;
+    let segIdx = 0;
+
+    while (cursor < codePart.length) {
+      let bestMatchIdx = -1;
+      let bestTip: CodeTip | null = null;
+
+      for (const tip of tips) {
+        if (!tip.match) continue;
+        const foundAt = codePart.indexOf(tip.match, cursor);
+        if (
+          foundAt !== -1 &&
+          (bestMatchIdx === -1 ||
+            foundAt < bestMatchIdx ||
+            (foundAt === bestMatchIdx &&
+              tip.match.length > (bestTip?.match.length ?? 0)))
+        ) {
+          bestMatchIdx = foundAt;
+          bestTip = tip;
+        }
+      }
+
+      if (bestMatchIdx === -1 || !bestTip) {
+        nodes.push(
+          ...highlightCodeSegment(
+            codePart.slice(cursor),
+            `l${lineIdx}-s${segIdx++}`,
+          ),
+        );
+        break;
+      }
+
+      if (bestMatchIdx > cursor) {
+        nodes.push(
+          ...highlightCodeSegment(
+            codePart.slice(cursor, bestMatchIdx),
+            `l${lineIdx}-s${segIdx++}`,
+          ),
+        );
+      }
+
+      const matchedText = codePart.slice(
+        bestMatchIdx,
+        bestMatchIdx + bestTip.match.length,
+      );
+      nodes.push(
+        <InlineCodeTip key={`l${lineIdx}-tip-${segIdx++}`} tip={bestTip}>
+          {highlightCodeSegment(matchedText, `l${lineIdx}-t${segIdx}`)}
+        </InlineCodeTip>,
+      );
+
+      cursor = bestMatchIdx + bestTip.match.length;
+    }
+  } else if (codePart.length > 0) {
+    nodes.push(...highlightCodeSegment(codePart, `l${lineIdx}-raw`));
+  }
+
   if (commentPart) {
-    tokens.push(
-      <span key={key++} className="text-ink-muted/80 italic">
+    nodes.push(
+      <span key={`l${lineIdx}-cmt`} className="text-ink-muted/80 italic">
         {commentPart}
       </span>,
     );
   }
 
-  return tokens.length > 0 ? tokens : [<span key={0}> </span>];
+  return nodes.length > 0 ? nodes : " ";
 }
 
 interface ReferenceCodeViewProps {
@@ -144,6 +345,7 @@ export function ReferenceCodeView({ spec }: ReferenceCodeViewProps) {
   const [copied, setCopied] = useState(false);
 
   const activeFile = spec.files[fileIdx] ?? spec.files[0];
+  const tipCount = activeFile.tips?.length ?? 0;
 
   const handleCopy = () => {
     void navigator.clipboard?.writeText(activeFile.code);
@@ -156,7 +358,6 @@ export function ReferenceCodeView({ spec }: ReferenceCodeViewProps) {
     <div className="space-y-3.5">
       {/* Top Engineering Summary: Complexity + Memory + Pros/Cons */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-        {/* Complexity & Memory Card */}
         <div className="rounded-xl border border-line bg-canvas/75 p-3 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[10.5px] font-mono uppercase tracking-wider text-ink-muted font-semibold">
@@ -174,7 +375,9 @@ export function ReferenceCodeView({ spec }: ReferenceCodeViewProps) {
                 key={row.op}
                 className="rounded-lg bg-subtle/60 px-2.5 py-1.5 border border-line/70"
               >
-                <span className="text-[10px] text-ink-muted block">{row.op}</span>
+                <span className="text-[10px] text-ink-muted block">
+                  {row.op}
+                </span>
                 <span className="text-success font-semibold">{row.avg}</span>
                 {row.worst !== row.avg && (
                   <span className="text-[10px] text-ink-muted block">
@@ -186,7 +389,6 @@ export function ReferenceCodeView({ spec }: ReferenceCodeViewProps) {
           </div>
         </div>
 
-        {/* Strengths vs Tradeoffs */}
         <div className="rounded-xl border border-line bg-canvas/75 p-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11.5px]">
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1 text-[10.5px] font-mono uppercase tracking-wider text-success font-semibold">
@@ -214,9 +416,9 @@ export function ReferenceCodeView({ spec }: ReferenceCodeViewProps) {
         </div>
       </div>
 
-      {/* File Tabs + Copy Button + Highlighted TS Code */}
+      {/* File Tabs + Interactive Tips Hint + Copy Button + Highlighted TS Code */}
       <div className="rounded-xl border border-line bg-canvas/95 overflow-hidden">
-        <div className="flex items-center justify-between gap-2 px-2.5 py-1.5 border-b border-line bg-subtle/50">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 border-b border-line bg-subtle/50">
           <div className="flex items-center gap-1 overflow-x-auto">
             {spec.files.map((file, idx) => (
               <button
@@ -237,6 +439,13 @@ export function ReferenceCodeView({ spec }: ReferenceCodeViewProps) {
                 {file.filename}
               </button>
             ))}
+
+            {tipCount > 0 && (
+              <span className="hidden sm:inline-flex items-center gap-1 ml-1.5 px-2 py-0.5 rounded-md bg-accent-soft/60 text-accent-ink text-[10.5px] font-mono">
+                <Sparkles className="h-3 w-3" />
+                Hover underlined code ({tipCount} tips)
+              </span>
+            )}
           </div>
 
           <button
@@ -258,14 +467,16 @@ export function ReferenceCodeView({ spec }: ReferenceCodeViewProps) {
           </button>
         </div>
 
-        <pre className="p-3 font-mono text-[11.5px] leading-relaxed overflow-x-auto max-h-[300px] overflow-y-auto m-0">
+        <pre className="p-3 font-mono text-[11.5px] leading-relaxed overflow-x-auto max-h-[320px] overflow-y-auto m-0">
           <code>
             {activeFile.code.split("\n").map((line, idx) => (
               <div key={idx} className="flex">
                 <span className="select-none w-7 pr-3 text-right text-ink-muted/50 shrink-0 tabular-nums">
                   {idx + 1}
                 </span>
-                <span className="whitespace-pre">{highlightTsLine(line)}</span>
+                <span className="whitespace-pre">
+                  {renderHighlightedLine(line, idx, activeFile.tips)}
+                </span>
               </div>
             ))}
           </code>

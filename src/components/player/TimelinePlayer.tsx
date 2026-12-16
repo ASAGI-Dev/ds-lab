@@ -21,11 +21,16 @@ import { StepCaptionBar } from "./StepCaptionBar";
 interface TimelinePlayerProps<TState> {
   readonly player: TimelinePlayerApi<TState>;
   readonly className?: string;
+  /** Optional external transcript state (used by LabWorkspace for embedded 3-column docking). */
+  readonly transcriptOpen?: boolean;
+  readonly onToggleTranscript?: () => void;
 }
 
 export function TimelinePlayer<TState>({
   player,
   className,
+  transcriptOpen: controlledOpen,
+  onToggleTranscript,
 }: TimelinePlayerProps<TState>) {
   const {
     currentIndex,
@@ -45,7 +50,20 @@ export function TimelinePlayer<TState>({
     setSpeed,
   } = player;
 
-  const [transcriptOpen, setTranscriptOpen] = useState(false);
+  const [localTranscriptOpen, setLocalTranscriptOpen] = useState(false);
+  const isExternallyManaged = typeof onToggleTranscript === "function";
+  const transcriptOpen = isExternallyManaged
+    ? Boolean(controlledOpen)
+    : localTranscriptOpen;
+
+  const handleToggleTranscript = () => {
+    soundEngine.playClick(transcriptOpen ? 0.94 : 1.08);
+    if (isExternallyManaged) {
+      onToggleTranscript();
+    } else {
+      setLocalTranscriptOpen((v) => !v);
+    }
+  };
 
   const maxIndex = Math.max(0, totalFrames - 1);
   const progressPct = maxIndex > 0 ? (currentIndex / maxIndex) * 100 : 0;
@@ -214,10 +232,7 @@ export function TimelinePlayer<TState>({
 
           <button
             type="button"
-            onClick={() => {
-              soundEngine.playClick(transcriptOpen ? 0.94 : 1.08);
-              setTranscriptOpen((v) => !v);
-            }}
+            onClick={handleToggleTranscript}
             aria-pressed={transcriptOpen}
             title="Toggle step-by-step execution transcript"
             className={cn(
@@ -234,11 +249,13 @@ export function TimelinePlayer<TState>({
       </div>
     </section>
 
-    <ExecutionTranscript
-      open={transcriptOpen}
-      onClose={() => setTranscriptOpen(false)}
-      player={player}
-    />
+    {!isExternallyManaged && (
+      <ExecutionTranscript
+        open={transcriptOpen}
+        onClose={() => setLocalTranscriptOpen(false)}
+        player={player}
+      />
+    )}
     </>
   );
 }

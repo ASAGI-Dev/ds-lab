@@ -37,6 +37,13 @@ export const LAB_MODULES: readonly LabModuleMeta[] = [
     status: "ready",
   },
   {
+    id: "sorting",
+    title: "Sorting Lab",
+    shortTitle: "Sorting",
+    tagline: "In-place QuickSort partitioning with live pivot lines and pitch-mapped audio.",
+    status: "ready",
+  },
+  {
     id: "race-mode",
     title: "Side-by-Side Race",
     shortTitle: "Race Mode",

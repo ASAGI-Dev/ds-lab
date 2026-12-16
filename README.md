@@ -14,8 +14,8 @@
 Most algorithm visualizers show moving circles without explaining *what actually lives in memory* or *why an engineer would reach for a balanced tree over `array.find()`*.
 
 **DS-Lab** pairs tactile 60fps SVG choreography with real engineering mental models:
-- **Time-Travel Execution Engine (`StepFrame<TState>`)**: Every operation produces pure, immutable snapshots so you can **Play, Pause, Step ±1, Jump Operations, Scrub**, and inspect a clickable **Execution Transcript** drawer.
-- **Under the Hood & Reference Code (TS)**: Every lab lets you inspect the *actual* live JS memory shape (`{ value, left, right }`, `Map + { prev, next }`, flat `number[]` arrays, N-ary character maps, `parent[]`/`rank[]`), compare tradeoffs, and copy clean TypeScript reference implementations.
+- **Time-Travel Execution Engine (`StepFrame<TState>`)**: Every operation produces pure, immutable snapshots so you can **Play, Pause, Step ±1, Jump Operations, Scrub**, and inspect a responsive **Execution Transcript** (embedded as a 3rd column on wide PC screens, auto-floating on smaller viewports, with a Dock ↔ Float toggle).
+- **Under the Hood & Hoverable Reference Code (TS)**: Every lab lets you inspect the *actual* live JS memory shape (`{ value, left, right }`, `Map + { prev, next }`, flat `number[]` arrays, N-ary character maps, `parent[]`/`rank[]`), compare tradeoffs, and hover underlined TypeScript tokens for stacked **Floating UI** explanations.
 - **Side-by-Side Race Mode + Real CPU Benchmark**: Watch two algorithms run the exact same workload in lockstep—and run **real `performance.now()` CPU benchmarks (1K → 15K records)** off the main thread in a Web Worker, plotted live with tree-shaken ECharts.
 - **Tactile Studio Craft**: 4 zero-breakage visual skins (**Studio Dark**, **Studio Light**, **Playful Pop**, **Blueprint**), Figma-style drag-to-pan & zoom viewports that preserve auto-fit, and a zero-dependency procedural **Web Audio synthesizer**.
 
@@ -46,6 +46,7 @@ Most algorithm visualizers show moving circles without explaining *what actually
 | **Heap / PQ** | Dual synchronized **Complete Binary Tree + Flat JS Array** swapping in lockstep with live `2i+1` / `2i+2` index math | Flat contiguous `number[]` (zero pointers) | `O(1)` peek · `O(log n)` push / extract |
 | **Prefix Trie** | N-ary curved-branch character tree (`0..26` children), double-ring terminal word tags, real-time type-to-autocomplete | N-ary `Record<char, TrieNode>` map | `O(L)` lookup (independent of dictionary size) |
 | **Disjoint Set** | Multi-island forest with upward parent arrows, **Path Compression** fan snap, and Naive ↔ Optimized comparison | Flat `parent[]` & `rank[]` arrays | `O(α(n))` (near-constant ≤ 4 hops) |
+| **Sorting Lab** | In-place **QuickSort (Lomuto)** with live pivot threshold line, partition brackets, gliding bars, & pitch-mapped audio *(more sorts on roadmap)* | In-place flat `number[]` array | `O(n log n)` avg · `O(n²)` worst |
 | **Race Mode** | Lockstep side-by-side **BST vs. AVL** & **FIFO vs. LRU** arenas + off-thread **Web Worker CPU Benchmark** (`1K → 15K`) | Live comparison + real CPU timings | Real `performance.now()` measurements |
 
 ---
@@ -69,6 +70,7 @@ src/
 │   ├── binary-heap/  # Min/Max Heap engine, dual synchronized Tree + Array canvas
 │   ├── trie/         # N-ary Prefix Trie engine, live autocomplete playground
 │   ├── union-find/   # Disjoint Set engine, multi-island forest + parent[]/rank[] canvas
+│   ├── sorting/      # Extensible Sorting Lab (QuickSort Lomuto sample + pitch-mapped bars)
 │   └── race-mode/    # Lockstep synchronizer, FIFO challenger, Web Worker CPU bench + ECharts
 └── styles/
     └── themes.css    # Semantic CSS variables powering both React UI and SVG canvases
@@ -104,6 +106,19 @@ DS-Lab is 100% static (`$0` backend) and deploys directly to Vercel's free tier:
 - **Framework Preset**: Vite
 - **Build Command**: `yarn build`
 - **Output Directory**: `dist`
+
+---
+
+## Roadmap
+
+- **DS-Lab `v1.1` (In Progress)**
+  - [x] Responsive Docked/Floating Execution Transcript (`≥ 1380px` embedded 3rd column)
+  - [x] Floating UI hoverable inline code tips inside `Reference Code (TS)`
+  - [x] Sorting Lab foundation — **QuickSort (Lomuto Partition)**
+  - [ ] Additional Sorting algorithms one by one (**MergeSort**, **InsertionSort**, **HeapSort**, **BubbleSort**) + Sorting Race Mode matchup
+  - [ ] Lightweight TypeScript Code-Typing Practice mode for building muscle memory
+- **Future Sister Project (`ASAGI-Dev/crypto-lab`)**
+  - A dedicated interactive Cryptography & E2EE visual studio (Public/Private Keys, Diffie-Hellman key exchange, Discord-style Privacy Codes, and real Web Crypto API `PBKDF2-HMAC` derivations) kept in its own focused repository.
 
 ---
 

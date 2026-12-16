@@ -16,6 +16,7 @@ const TrieModule = lazy(() => import("./modules/trie/TrieModule"));
 const UnionFindModule = lazy(
   () => import("./modules/union-find/UnionFindModule"),
 );
+const SortingModule = lazy(() => import("./modules/sorting/SortingModule"));
 const RaceModeModule = lazy(() => import("./modules/race-mode/RaceModeModule"));
 
 export function App() {
@@ -82,6 +83,17 @@ export function App() {
             }
           >
             <UnionFindModule />
+          </Suspense>
+        )}
+        {activeModuleId === "sorting" && (
+          <Suspense
+            fallback={
+              <div className="flex-1 flex items-center justify-center text-xs font-mono text-ink-muted">
+                Loading Sorting Lab…
+              </div>
+            }
+          >
+            <SortingModule />
           </Suspense>
         )}
         {activeModuleId === "race-mode" && (

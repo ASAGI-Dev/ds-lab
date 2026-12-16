@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Search, Trash2, X } from "lucide-react";
+import { LabWorkspace } from "../../components/layout/LabWorkspace";
 import { TimelinePlayer } from "../../components/player/TimelinePlayer";
 import { soundEngine } from "../../core/audio/soundEngine";
 import { useTimelinePlayer } from "../../core/engine/useTimelinePlayer";
@@ -141,27 +142,28 @@ export function BstAvlModule() {
   const isSkewed = mode === "bst" && nodeCount >= 5 && height >= nodeCount - 1;
 
   return (
-    <div className="flex-1 grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] gap-4 items-start">
-      {/* Left Control Rail */}
-      <TreeControls
-        mode={mode}
-        onChangeMode={handleChangeMode}
-        onRunOp={handleRunOp}
-        onRunPreset={handleRunPreset}
-        onClear={handleClear}
-        onInsertRandom={handleInsertRandom}
-        showBalanceFactors={showBalanceFactors}
-        onToggleBalanceFactors={() => setShowBalanceFactors((v) => !v)}
-        markers={player.markers}
-        activeOpIndex={currentFrame.opIndex}
-        onJumpToFrame={player.seek}
-        inputValue={inputValue}
-        onInputChange={setInputValue}
-        hasOps={ops.length > 0}
-      />
-
-      {/* Right Stage: Interactive Canvas + Time-Travel Player */}
-      <div className="flex flex-col gap-3.5 min-w-0">
+    <LabWorkspace
+      player={player}
+      controls={
+        <TreeControls
+          mode={mode}
+          onChangeMode={handleChangeMode}
+          onRunOp={handleRunOp}
+          onRunPreset={handleRunPreset}
+          onClear={handleClear}
+          onInsertRandom={handleInsertRandom}
+          showBalanceFactors={showBalanceFactors}
+          onToggleBalanceFactors={() => setShowBalanceFactors((v) => !v)}
+          markers={player.markers}
+          activeOpIndex={currentFrame.opIndex}
+          onJumpToFrame={player.seek}
+          inputValue={inputValue}
+          onInputChange={setInputValue}
+          hasOps={ops.length > 0}
+        />
+      }
+      stage={({ transcriptOpen, onToggleTranscript }) => (
+        <>
         <div className="relative rounded-[var(--radius-panel)] border border-line bg-canvas shadow-[var(--shadow-panel)] overflow-hidden flex flex-col">
           {/* Top-left Live Engineering Telemetry HUD */}
           <div className="z-10 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-line bg-panel/75 backdrop-blur-xs">
@@ -283,7 +285,11 @@ export function BstAvlModule() {
         </div>
 
         {/* Reusable Time-Travel Execution Player */}
-        <TimelinePlayer player={player} />
+        <TimelinePlayer
+          player={player}
+          transcriptOpen={transcriptOpen}
+          onToggleTranscript={onToggleTranscript}
+        />
 
         {/* Interactive Beginner Mental Model, Live JS Object & Scale Simulator */}
         <WhyItMattersPanel
@@ -296,8 +302,9 @@ export function BstAvlModule() {
             }
           }}
         />
-      </div>
-    </div>
+        </>
+      )}
+    />
   );
 }
 

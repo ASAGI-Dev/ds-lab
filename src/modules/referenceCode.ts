@@ -18,6 +18,35 @@ export const BST_AVL_REFERENCE: StructureReferenceSpec = {
   files: [
     {
       filename: "avl-tree.ts",
+      tips: [
+        {
+          match: "y.left = x.right",
+          title: "Adopting the Orphan Subtree",
+          badge: "O(1) Pointer",
+          notes: [
+            "When x rotates up to replace y, x's old right child sits strictly between x and y.",
+            "Attaching it as y.left preserves the BST ordering rule without moving a single inner node!",
+          ],
+        },
+        {
+          match: "const bf = h(node.left) - h(node.right)",
+          title: "Balance Factor (BF)",
+          badge: "AVL Invariant",
+          notes: [
+            "Measures how lopsided this node is: +2 means left-heavy, -2 means right-heavy.",
+            "Whenever |BF| > 1, one or two O(1) rotations immediately restore height ≤ 1.44 log₂(n).",
+          ],
+        },
+        {
+          match: "node.left = rotateLeft(node.left!)",
+          title: "LR Double Rotation (Step 1/2)",
+          badge: "Zig-Zag Fix",
+          notes: [
+            "A zig-zag shape (left child leans right) cannot be fixed with a single rotation.",
+            "Left-rotating the child first straightens the branch into a clean LL line for Step 2.",
+          ],
+        },
+      ],
       code: `interface AvlNode {
   value: number;
   left: AvlNode | null;
@@ -54,13 +83,13 @@ export function insertAvl(node: AvlNode | null, value: number): AvlNode {
   node.height = 1 + Math.max(h(node.left), h(node.right));
   const bf = h(node.left) - h(node.right);
 
-  if (bf > 1 && value < node.left!.value) return rotateRight(node);       // LL
-  if (bf < -1 && value > node.right!.value) return rotateLeft(node);      // RR
-  if (bf > 1 && value > node.left!.value) {                               // LR
+  if (bf > 1 && value < node.left!.value) return rotateRight(node);
+  if (bf < -1 && value > node.right!.value) return rotateLeft(node);
+  if (bf > 1 && value > node.left!.value) {
     node.left = rotateLeft(node.left!);
     return rotateRight(node);
   }
-  if (bf < -1 && value < node.right!.value) {                             // RL
+  if (bf < -1 && value < node.right!.value) {
     node.right = rotateRight(node.right!);
     return rotateLeft(node);
   }
@@ -88,6 +117,35 @@ export const LRU_REFERENCE: StructureReferenceSpec = {
   files: [
     {
       filename: "lru-cache.ts",
+      tips: [
+        {
+          match: "private map = new Map<string, DllNode<V>>()",
+          title: "O(1) Direct Node Teleport",
+          badge: "HashMap",
+          notes: [
+            "Instead of storing raw values directly, the Map stores references to the Doubly Linked List node objects.",
+            "That lets get(key) jump straight to the middle of the list in O(1) without scanning!",
+          ],
+        },
+        {
+          match: "this.moveToHead(node)",
+          title: "Recency Promotion (MRU)",
+          badge: "Hit-Rate Secret",
+          notes: [
+            "Every read rescues this key from the eviction zone by moving it to HEAD.",
+            "Unlike Naive FIFO, hot keys stay safe even when cold traffic churns through TAIL.",
+          ],
+        },
+        {
+          match: "this.map.delete(this.tail.key)",
+          title: "O(1) Eviction of Stalest Entry",
+          badge: "LRU Tail",
+          notes: [
+            "Because TAIL is always the Least Recently Used item, eviction needs zero scanning.",
+            "Deleting from both Map and TAIL keeps memory strictly bounded to capacity.",
+          ],
+        },
+      ],
       code: `interface DllNode<V> {
   key: string;
   value: V;
@@ -108,7 +166,7 @@ export class LruCache<V> {
   get(key: string): V | undefined {
     const node = this.map.get(key);
     if (!node) return undefined;
-    this.moveToHead(node); // Promote hot item to MRU
+    this.moveToHead(node);
     return node.value;
   }
 
@@ -120,7 +178,7 @@ export class LruCache<V> {
       return;
     }
     if (this.map.size >= this.capacity && this.tail) {
-      this.map.delete(this.tail.key); // Evict LRU tail in O(1)
+      this.map.delete(this.tail.key);
       this.unlink(this.tail);
     }
     const created: DllNode<V> = { key, value, prev: null, next: null };
@@ -168,17 +226,45 @@ export const HEAP_REFERENCE: StructureReferenceSpec = {
   files: [
     {
       filename: "min-heap.ts",
+      tips: [
+        {
+          match: "const p = Math.floor((i - 1) / 2)",
+          title: "Pointer-Free Parent Lookup",
+          badge: "Index Math",
+          notes: [
+            "Because a Binary Heap is always complete (filled level-by-level with no gaps), every parent index is pure arithmetic!",
+            "Zero .left / .right object allocations — the entire tree lives inside one flat JS array.",
+          ],
+        },
+        {
+          match: "this.data[0] = last",
+          title: "Keeping the Array Gapless",
+          badge: "Extract Trick",
+          notes: [
+            "Removing index 0 directly via shift() would cost O(n) to slide every element left.",
+            "Swapping the last element into [0] and sifting down keeps extractMin() strictly O(log n).",
+          ],
+        },
+        {
+          match: "const l = 2 * i + 1",
+          title: "Left & Right Child Indices",
+          badge: "2i + 1 / 2i + 2",
+          notes: [
+            "For any slot i, its left child is at 2i + 1 and right child is at 2i + 2.",
+            "Sift-down always swaps with the smaller child so the parent stays ≤ both children.",
+          ],
+        },
+      ],
       code: `export class MinHeap {
   private data: number[] = [];
 
   peek(): number | undefined {
-    return this.data[0]; // Always the minimum in O(1)
+    return this.data[0];
   }
 
   push(value: number): void {
     this.data.push(value);
     let i = this.data.length - 1;
-    // Sift up using pure index math: parent = floor((i - 1) / 2)
     while (i > 0) {
       const p = Math.floor((i - 1) / 2);
       if (this.data[i] >= this.data[p]) break;
@@ -233,6 +319,35 @@ export const TRIE_REFERENCE: StructureReferenceSpec = {
   files: [
     {
       filename: "prefix-trie.ts",
+      tips: [
+        {
+          match: "children: Map<string, TrieNode>",
+          title: "N-ary Character Branching",
+          badge: "Not Binary!",
+          notes: [
+            "Unlike BST/AVL (.left & .right), each Trie node can branch into up to 26 letter children.",
+            "Words sharing a prefix ('car', 'card', 'care') automatically reuse the exact same c → a → r nodes.",
+          ],
+        },
+        {
+          match: "curr.isWord = true",
+          title: "Terminal Word Flag",
+          badge: "Prefix vs Word",
+          notes: [
+            "Distinguishes a real stored word ('app') from a mere prefix ('ap').",
+            "Also makes deleting 'code' safe without breaking 'coder' — you only flip isWord = false!",
+          ],
+        },
+        {
+          match: "for (const ch of prefix)",
+          title: "O(L) Dictionary-Independent Hop",
+          badge: "Autocomplete",
+          notes: [
+            "Typing 'car' performs only 3 Map lookups whether the dictionary holds 10 words or 500,000 words.",
+            "Once at 'r', DFS collects only the completions living in that tiny subtree.",
+          ],
+        },
+      ],
       code: `interface TrieNode {
   children: Map<string, TrieNode>;
   isWord: boolean;
@@ -292,6 +407,35 @@ export const UNION_FIND_REFERENCE: StructureReferenceSpec = {
   files: [
     {
       filename: "union-find.ts",
+      tips: [
+        {
+          match: "this.parent[x] = this.find(this.parent[x])",
+          title: "Path Compression (Route Caching!)",
+          badge: "O(α(n))",
+          notes: [
+            "As recursion returns from the root, every visited node caches parent[x] = root directly.",
+            "Deep chains snap flat into a wide 1-hop fan so future lookups finish almost instantly.",
+          ],
+        },
+        {
+          match: "if (rootA === rootB) return false",
+          title: "Instant Cycle Detection",
+          badge: "Kruskal MST",
+          notes: [
+            "If two nodes already share the same root, adding an edge between them would create a cycle.",
+            "This 1-line check is how Kruskal's algorithm builds minimum-cost road & fiber networks.",
+          ],
+        },
+        {
+          match: "if (this.rank[rootA] < this.rank[rootB])",
+          title: "Union by Rank",
+          badge: "Height Guard",
+          notes: [
+            "Always attaches the shorter tree under the taller tree's root.",
+            "Prevents tall linked-list chains from forming in the first place.",
+          ],
+        },
+      ],
       code: `export class UnionFind {
   private parent: number[];
   private rank: number[];
@@ -301,7 +445,6 @@ export const UNION_FIND_REFERENCE: StructureReferenceSpec = {
     this.rank = new Array(size).fill(0);
   }
 
-  // Find root + Path Compression (caches shortcut straight to root!)
   find(x: number): number {
     if (this.parent[x] !== x) {
       this.parent[x] = this.find(this.parent[x]);
@@ -309,11 +452,10 @@ export const UNION_FIND_REFERENCE: StructureReferenceSpec = {
     return this.parent[x];
   }
 
-  // Union by Rank: attach shorter tree under taller tree
   union(a: number, b: number): boolean {
     const rootA = this.find(a);
     const rootB = this.find(b);
-    if (rootA === rootB) return false; // Already connected (would form cycle)
+    if (rootA === rootB) return false;
 
     if (this.rank[rootA] < this.rank[rootB]) {
       this.parent[rootA] = rootB;
@@ -329,6 +471,78 @@ export const UNION_FIND_REFERENCE: StructureReferenceSpec = {
   connected(a: number, b: number): boolean {
     return this.find(a) === this.find(b);
   }
+}`,
+    },
+  ],
+};
+
+export const QUICKSORT_REFERENCE: StructureReferenceSpec = {
+  memoryModel: "In-Place Flat Array (O(log n) Call Stack)",
+  complexity: [
+    { op: "Average", avg: "O(n log n)", worst: "O(n²)" },
+    { op: "Space", avg: "O(log n)", worst: "O(n)" },
+    { op: "In-Place?", avg: "Yes", worst: "Unstable" },
+  ],
+  strengths: [
+    "Sorts directly in-place inside the existing array with great CPU cache locality.",
+    "Often the fastest general-purpose sort in practice (average O(n log n)).",
+  ],
+  tradeoffs: [
+    "Already-sorted input degrades to O(n²) with naive last-element pivot (use random/median-of-3 pivot in production).",
+    "Not stable — equal values can change relative order during swaps.",
+  ],
+  files: [
+    {
+      filename: "quicksort.ts",
+      tips: [
+        {
+          match: "const pivot = arr[hi]",
+          title: "Lomuto Pivot Selection",
+          badge: "Divide & Conquer",
+          notes: [
+            "Picks the rightmost element in [lo..hi] as the divider value.",
+            "Every element ≤ pivot moves left; every element > pivot stays right.",
+          ],
+        },
+        {
+          match: "if (arr[j] <= pivot)",
+          title: "Partition Scan",
+          badge: "Boundary i",
+          notes: [
+            "Cursor j scans across the partition while i tracks where the next smaller element belongs.",
+            "Swapping arr[i] and arr[j] keeps all values ≤ pivot cleanly packed on the left.",
+          ],
+        },
+        {
+          match: "[arr[i], arr[hi]] = [arr[hi], arr[i]]",
+          title: "Locking the Pivot Forever",
+          badge: "Final Seat!",
+          notes: [
+            "Drops the pivot directly into index i — its exact, permanent sorted position!",
+            "We never have to touch index i again; we only recurse on [lo..i-1] and [i+1..hi].",
+          ],
+        },
+      ],
+      code: `function partition(arr: number[], lo: number, hi: number): number {
+  const pivot = arr[hi];
+  let i = lo;
+
+  for (let j = lo; j < hi; j++) {
+    if (arr[j] <= pivot) {
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+      i += 1;
+    }
+  }
+
+  [arr[i], arr[hi]] = [arr[hi], arr[i]];
+  return i;
+}
+
+export function quickSort(arr: number[], lo = 0, hi = arr.length - 1): void {
+  if (lo >= hi) return;
+  const p = partition(arr, lo, hi);
+  quickSort(arr, lo, p - 1);
+  quickSort(arr, p + 1, hi);
 }`,
     },
   ],

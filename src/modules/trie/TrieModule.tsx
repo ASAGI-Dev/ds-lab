@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Search, Trash2, X } from "lucide-react";
+import { LabWorkspace } from "../../components/layout/LabWorkspace";
 import { TimelinePlayer } from "../../components/player/TimelinePlayer";
 import { soundEngine } from "../../core/audio/soundEngine";
 import { useTimelinePlayer } from "../../core/engine/useTimelinePlayer";
@@ -145,26 +146,27 @@ export function TrieModule() {
   const sharedReuses = currentFrame.metrics.extra?.sharedReuses ?? 0;
 
   return (
-    <div className="flex-1 grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] gap-4 items-start">
-      {/* Left Control Rail */}
-      <TrieControls
-        liveQuery={liveQuery}
-        onLiveQueryChange={setLiveQuery}
-        liveMatches={liveMatches}
-        onRunOp={handleRunOp}
-        onRunPreset={handleRunPreset}
-        onClear={handleClear}
-        onInsertSample={handleInsertSample}
-        markers={player.markers}
-        activeOpIndex={currentFrame.opIndex}
-        onJumpToFrame={player.seek}
-        wordInput={wordInput}
-        onWordInputChange={setWordInput}
-        hasOps={ops.length > 0}
-      />
-
-      {/* Right Stage */}
-      <div className="flex flex-col gap-3.5 min-w-0">
+    <LabWorkspace
+      player={player}
+      controls={
+        <TrieControls
+          liveQuery={liveQuery}
+          onLiveQueryChange={setLiveQuery}
+          liveMatches={liveMatches}
+          onRunOp={handleRunOp}
+          onRunPreset={handleRunPreset}
+          onClear={handleClear}
+          onInsertSample={handleInsertSample}
+          markers={player.markers}
+          activeOpIndex={currentFrame.opIndex}
+          onJumpToFrame={player.seek}
+          wordInput={wordInput}
+          onWordInputChange={setWordInput}
+          hasOps={ops.length > 0}
+        />
+      }
+      stage={({ transcriptOpen, onToggleTranscript }) => (
+        <>
         <div className="relative rounded-[var(--radius-panel)] border border-line bg-canvas shadow-[var(--shadow-panel)] overflow-hidden flex flex-col">
           {/* Live Telemetry HUD */}
           <div className="z-10 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-line bg-panel/75 backdrop-blur-xs">
@@ -280,7 +282,11 @@ export function TrieModule() {
         </div>
 
         {/* Reusable Time-Travel Execution Player */}
-        <TimelinePlayer player={player} />
+        <TimelinePlayer
+          player={player}
+          transcriptOpen={transcriptOpen}
+          onToggleTranscript={onToggleTranscript}
+        />
 
         {/* Under the Hood: Character Map & Why Not array.filter */}
         <TrieUnderTheHoodPanel
@@ -293,8 +299,9 @@ export function TrieModule() {
             }
           }}
         />
-      </div>
-    </div>
+        </>
+      )}
+    />
   );
 }
 
