@@ -5,18 +5,21 @@ import {
   Code2,
   Cpu,
   Database,
+  FileCode2,
   Lightbulb,
   Trophy,
 } from "lucide-react";
+import { ReferenceCodeView } from "../../components/ui/ReferenceCodeView";
 import { soundEngine } from "../../core/audio/soundEngine";
 import type { StepFrame } from "../../core/engine/types";
 import { cn } from "../../core/utils/cn";
+import { BST_AVL_REFERENCE } from "../referenceCode";
 import { TreeCodeLens } from "./TreeCodeLens";
 import type { TreeState } from "./types";
 
 const SCALE_STOPS = [10, 100, 1_000, 10_000, 100_000, 1_000_000] as const;
 
-type LensTab = "memory" | "why";
+type LensTab = "memory" | "why" | "code";
 
 interface WhyItMattersPanelProps {
   readonly frame: StepFrame<TreeState>;
@@ -127,10 +130,28 @@ export function WhyItMattersPanel({
                 <Lightbulb className="h-3.5 w-3.5 text-warn" />
                 Why Not array.find()?
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick(1.04);
+                  setTab("code");
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors",
+                  tab === "code"
+                    ? "bg-subtle text-ink shadow-xs"
+                    : "text-ink-muted hover:text-ink",
+                )}
+              >
+                <FileCode2 className="h-3.5 w-3.5 text-success" />
+                Reference Code (TS)
+              </button>
             </div>
 
             <div className="p-4 pt-3">
-              {tab === "memory" ? (
+              {tab === "code" ? (
+                <ReferenceCodeView spec={BST_AVL_REFERENCE} />
+              ) : tab === "memory" ? (
                 <TreeCodeLens
                   frame={frame}
                   selectedNodeId={selectedNodeId}

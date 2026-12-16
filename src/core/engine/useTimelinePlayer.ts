@@ -9,6 +9,7 @@ import {
 const BASE_FRAME_MS = 720;
 
 export interface TimelinePlayerApi<TState> {
+  readonly frames: readonly StepFrame<TState>[];
   readonly currentIndex: number;
   readonly currentFrame: StepFrame<TState> | null;
   readonly totalFrames: number;
@@ -213,6 +214,7 @@ export function useTimelinePlayer<TState>(
   ]);
 
   return {
+    frames,
     currentIndex,
     currentFrame,
     totalFrames,

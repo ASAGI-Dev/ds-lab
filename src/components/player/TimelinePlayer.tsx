@@ -1,6 +1,8 @@
+import { useState } from "react";
 import {
   ChevronFirst,
   ChevronLast,
+  ListTree,
   Pause,
   Play,
   SkipBack,
@@ -13,6 +15,7 @@ import {
 import { soundEngine } from "../../core/audio/soundEngine";
 import type { TimelinePlayerApi } from "../../core/engine/useTimelinePlayer";
 import { cn } from "../../core/utils/cn";
+import { ExecutionTranscript } from "./ExecutionTranscript";
 import { StepCaptionBar } from "./StepCaptionBar";
 
 interface TimelinePlayerProps<TState> {
@@ -42,10 +45,13 @@ export function TimelinePlayer<TState>({
     setSpeed,
   } = player;
 
+  const [transcriptOpen, setTranscriptOpen] = useState(false);
+
   const maxIndex = Math.max(0, totalFrames - 1);
   const progressPct = maxIndex > 0 ? (currentIndex / maxIndex) * 100 : 0;
 
   return (
+    <>
     <section
       aria-label="Time-travel execution player"
       className={cn(
@@ -176,35 +182,63 @@ export function TimelinePlayer<TState>({
           </span>
         </div>
 
-        {/* Speed Selector */}
-        <div
-          className="flex items-center gap-0.5 rounded-lg bg-subtle p-0.5 shrink-0 self-end sm:self-auto"
-          role="group"
-          aria-label="Playback speed"
-        >
-          {PLAYBACK_SPEEDS.map((option: PlaybackSpeed) => {
-            const active = speed === option;
-            return (
-              <button
-                key={option}
-                type="button"
-                onClick={() => {
-                  soundEngine.playClick(0.9 + option * 0.12);
-                  setSpeed(option);
-                }}
-                className={cn(
-                  "px-2 py-1 rounded-md font-mono text-[11px] font-medium transition-colors",
-                  active
-                    ? "bg-panel text-ink shadow-xs"
-                    : "text-ink-muted hover:text-ink",
-                )}
-              >
-                {option}×
-              </button>
-            );
-          })}
+        {/* Speed Selector & Transcript Drawer Toggle */}
+        <div className="flex items-center gap-2 shrink-0 self-end sm:self-auto">
+          <div
+            className="flex items-center gap-0.5 rounded-lg bg-subtle p-0.5"
+            role="group"
+            aria-label="Playback speed"
+          >
+            {PLAYBACK_SPEEDS.map((option: PlaybackSpeed) => {
+              const active = speed === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => {
+                    soundEngine.playClick(0.9 + option * 0.12);
+                    setSpeed(option);
+                  }}
+                  className={cn(
+                    "px-2 py-1 rounded-md font-mono text-[11px] font-medium transition-colors",
+                    active
+                      ? "bg-panel text-ink shadow-xs"
+                      : "text-ink-muted hover:text-ink",
+                  )}
+                >
+                  {option}×
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick(transcriptOpen ? 0.94 : 1.08);
+              setTranscriptOpen((v) => !v);
+            }}
+            aria-pressed={transcriptOpen}
+            title="Toggle step-by-step execution transcript"
+            className={cn(
+              "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-medium transition-colors",
+              transcriptOpen
+                ? "bg-accent-soft border-accent/40 text-accent-ink"
+                : "border-line bg-panel text-ink-secondary hover:text-ink hover:bg-subtle",
+            )}
+          >
+            <ListTree className="h-3.5 w-3.5" />
+            <span className="hidden md:inline">Transcript</span>
+          </button>
         </div>
       </div>
     </section>
+
+    <ExecutionTranscript
+      open={transcriptOpen}
+      onClose={() => setTranscriptOpen(false)}
+      player={player}
+    />
+    </>
   );
 }

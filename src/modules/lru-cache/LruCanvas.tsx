@@ -96,9 +96,8 @@ export function LruCanvas({
   const slots = Math.max(state.capacity, state.order.length);
   const rowWidth = slots * CARD_W + Math.max(0, slots - 1) * CARD_GAP;
   const viewW = Math.max(760, rowWidth + 128);
-  const viewH = 400;
-
   const startX = (viewW - rowWidth) / 2;
+  const viewH = 412;
 
   // Map each DLL nodeId -> center X coordinate
   const cardCenterById: Record<string, number> = {};
@@ -200,15 +199,15 @@ export function LruCanvas({
         {/* Section Header: Doubly Linked List */}
         <text
           x={viewW / 2}
-          y={26}
+          y={24}
           textAnchor="middle"
           fill="var(--ink-muted)"
-          fontSize={10.5}
+          fontSize={10}
           fontWeight={600}
           letterSpacing="0.08em"
           fontFamily="var(--font-mono)"
         >
-          DOUBLY LINKED LIST · RECENCY ORDER (O(1) POINTER REWIRE)
+          DOUBLY LINKED LIST · RECENCY ORDER
         </text>
 
         {/* Capacity Slot Outlines */}
@@ -540,7 +539,7 @@ export function LruCanvas({
             x={mapContainerX}
             y={MAP_BOX_Y}
             width={mapContainerW}
-            height={102}
+            height={110}
             rx={14}
             fill="var(--surface-panel)"
             fillOpacity={0.78}
@@ -549,7 +548,7 @@ export function LruCanvas({
           />
           <text
             x={viewW / 2}
-            y={MAP_BOX_Y + 90}
+            y={MAP_BOX_Y + 98}
             textAnchor="middle"
             fill="var(--ink-muted)"
             fontSize={10}

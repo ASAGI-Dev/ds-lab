@@ -3,17 +3,20 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   ChevronDown,
   Code2,
+  FileCode2,
   Globe,
   HardDrive,
   Layers,
   Lightbulb,
 } from "lucide-react";
+import { ReferenceCodeView } from "../../components/ui/ReferenceCodeView";
 import { soundEngine } from "../../core/audio/soundEngine";
 import type { StepFrame } from "../../core/engine/types";
 import { cn } from "../../core/utils/cn";
+import { LRU_REFERENCE } from "../referenceCode";
 import type { LruState } from "./types";
 
-type TabId = "memory" | "why";
+type TabId = "memory" | "why" | "code";
 
 interface LruUnderTheHoodPanelProps {
   readonly frame: StepFrame<LruState>;
@@ -110,10 +113,28 @@ export function LruUnderTheHoodPanel({
                 <Lightbulb className="h-3.5 w-3.5 text-warn" />
                 Why Two Structures?
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playClick(1.04);
+                  setTab("code");
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors",
+                  tab === "code"
+                    ? "bg-subtle text-ink shadow-xs"
+                    : "text-ink-muted hover:text-ink",
+                )}
+              >
+                <FileCode2 className="h-3.5 w-3.5 text-success" />
+                Reference Code (TS)
+              </button>
             </div>
 
             <div className="p-4 pt-3">
-              {tab === "memory" ? (
+              {tab === "code" ? (
+                <ReferenceCodeView spec={LRU_REFERENCE} />
+              ) : tab === "memory" ? (
                 <div className="grid grid-cols-1 xl:grid-cols-2 gap-3.5 font-mono text-[12px]">
                   {/* Left: JS Map object */}
                   <div className="rounded-xl border border-line bg-canvas/90 p-3 overflow-x-auto">
