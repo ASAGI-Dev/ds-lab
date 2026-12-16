@@ -4,12 +4,16 @@ import { TimelinePlayer } from "../../components/player/TimelinePlayer";
 import { soundEngine } from "../../core/audio/soundEngine";
 import { useTimelinePlayer } from "../../core/engine/useTimelinePlayer";
 import { cn } from "../../core/utils/cn";
+import { runSortAlgorithm } from "./algorithms";
 import { SORT_PRESETS } from "./presets";
-import { runQuickSort } from "./quicksortEngine";
 import { SortingCanvas } from "./SortingCanvas";
 import { SortingControls } from "./SortingControls";
 import { SortingUnderTheHoodPanel } from "./SortingUnderTheHoodPanel";
-import type { SortPreset } from "./types";
+import {
+  SORT_ALGORITHMS,
+  type SortAlgorithmId,
+  type SortPreset,
+} from "./types";
 
 function makeRandomValues(count = 10): number[] {
   const pool = new Set<number>();
@@ -20,12 +24,16 @@ function makeRandomValues(count = 10): number[] {
 }
 
 export function SortingModule() {
+  const [algorithm, setAlgorithm] = useState<SortAlgorithmId>("quicksort");
   const [values, setValues] = useState<readonly number[]>(SORT_PRESETS[0].values);
   const [activePresetId, setActivePresetId] = useState<string | null>(
     SORT_PRESETS[0].id,
   );
 
-  const frames = useMemo(() => runQuickSort(values), [values]);
+  const frames = useMemo(
+    () => runSortAlgorithm(algorithm, values),
+    [algorithm, values],
+  );
   const player = useTimelinePlayer(frames);
 
   const pendingPlayRef = useRef(false);
@@ -40,7 +48,7 @@ export function SortingModule() {
 
   const currentFrame = player.currentFrame ?? frames[0];
 
-  // Pitch-mapped audio based on the active bar's value so sorting sounds musical!
+  // Musical pitch-mapped audio + Option B Ascending Victory Chime on complete!
   const lastAudioRef = useRef<{ framesRef: typeof frames; idx: number } | null>(
     null,
   );
@@ -54,12 +62,27 @@ export function SortingModule() {
       return;
     }
 
+    if (currentFrame.phase === "complete") {
+      soundEngine.playVictoryWave(currentFrame.state.bars.length);
+      return;
+    }
+
     const { bars, scanIndex, pivotIndex } = currentFrame.state;
     const focusIdx = scanIndex ?? pivotIndex ?? 0;
     const val = bars[focusIdx]?.value ?? 50;
     const pitchLevel = Math.min(7, Math.max(0, Math.floor((val / 100) * 8)));
     soundEngine.playPhase(currentFrame.phase, pitchLevel);
   }, [currentFrame, frames, player.currentIndex]);
+
+  const handleChangeAlgorithm = useCallback(
+    (next: SortAlgorithmId) => {
+      if (next === algorithm) return;
+      soundEngine.playClick(1.08);
+      setAlgorithm(next);
+      pendingPlayRef.current = true;
+    },
+    [algorithm],
+  );
 
   const handleSelectPreset = useCallback((preset: SortPreset) => {
     soundEngine.playClick(1.06);
@@ -81,6 +104,8 @@ export function SortingModule() {
     player.jumpAndPlay(0);
   }, [player]);
 
+  const activeMeta =
+    SORT_ALGORITHMS.find((a) => a.id === algorithm) ?? SORT_ALGORITHMS[0];
   const swaps = currentFrame.metrics.extra?.swaps ?? 0;
   const lockedCount = currentFrame.state.lockedIndices.length;
 
@@ -89,6 +114,8 @@ export function SortingModule() {
       player={player}
       controls={
         <SortingControls
+          algorithm={algorithm}
+          onChangeAlgorithm={handleChangeAlgorithm}
           activePresetId={activePresetId}
           onSelectPreset={handleSelectPreset}
           onShuffleRandom={handleShuffleRandom}
@@ -103,7 +130,7 @@ export function SortingModule() {
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-success" />
                 <h1 className="text-xs font-semibold tracking-tight text-ink">
-                  Sorting Lab · QuickSort (Lomuto Partition)
+                  Sorting Lab · {activeMeta.subtitle}
                 </h1>
               </div>
 
@@ -122,7 +149,7 @@ export function SortingModule() {
                   value={String(currentFrame.metrics.comparisons)}
                 />
                 <Stat
-                  label="Swaps"
+                  label={algorithm === "mergesort" ? "Placements" : "Swaps"}
                   value={String(swaps)}
                   tone={swaps > 0 ? "rotate" : "default"}
                 />
@@ -134,10 +161,19 @@ export function SortingModule() {
               <SortingCanvas frame={currentFrame} />
 
               <div className="pointer-events-none hidden sm:flex items-center gap-3 absolute bottom-3 right-3 px-2.5 py-1.5 rounded-lg border border-line/80 bg-panel/80 backdrop-blur-xs text-[10.5px] text-ink-muted">
-                <Legend color="var(--state-warn)" label="Pivot (P)" />
-                <Legend color="var(--accent)" label="Scan (j)" />
-                <Legend color="var(--state-rotate)" label="Swap / Boundary (i)" />
-                <Legend color="var(--state-success)" label="Locked Final Seat" />
+                <Legend
+                  color="var(--state-warn)"
+                  label={
+                    algorithm === "insertionsort"
+                      ? "Active Key"
+                      : algorithm === "heapsort"
+                        ? "Heap Max [0]"
+                        : "Pivot (P)"
+                  }
+                />
+                <Legend color="var(--accent)" label="Compare" />
+                <Legend color="var(--state-rotate)" label="Swap / Move" />
+                <Legend color="var(--state-success)" label="Sorted" />
               </div>
             </div>
           </div>

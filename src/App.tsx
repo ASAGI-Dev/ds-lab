@@ -3,6 +3,7 @@ import { MotionConfig } from "motion/react";
 import { StudioShell } from "./components/layout/StudioShell";
 import { soundEngine } from "./core/audio/soundEngine";
 import { useSound } from "./core/audio/useSound";
+import { I18nProvider } from "./core/i18n/I18nProvider";
 import { useTheme } from "./core/theme/useTheme";
 import { BstAvlModule } from "./modules/bst-avl/BstAvlModule";
 import type { LabModuleId } from "./modules/registry";
@@ -31,8 +32,9 @@ export function App() {
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <StudioShell
+    <I18nProvider>
+      <MotionConfig reducedMotion="user">
+        <StudioShell
         activeModuleId={activeModuleId}
         onSelectModule={handleSelectModule}
         theme={theme}
@@ -107,8 +109,9 @@ export function App() {
             <RaceModeModule />
           </Suspense>
         )}
-      </StudioShell>
-    </MotionConfig>
+        </StudioShell>
+      </MotionConfig>
+    </I18nProvider>
   );
 }
 

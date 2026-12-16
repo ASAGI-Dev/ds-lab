@@ -1,9 +1,16 @@
 import { Dices, RotateCcw, Sparkles } from "lucide-react";
+import { useI18n } from "../../core/i18n/useI18n";
 import { cn } from "../../core/utils/cn";
 import { SORT_PRESETS } from "./presets";
-import { SORT_ALGORITHMS, type SortPreset } from "./types";
+import {
+  SORT_ALGORITHMS,
+  type SortAlgorithmId,
+  type SortPreset,
+} from "./types";
 
 interface SortingControlsProps {
+  readonly algorithm: SortAlgorithmId;
+  readonly onChangeAlgorithm: (algo: SortAlgorithmId) => void;
   readonly activePresetId: string | null;
   readonly onSelectPreset: (preset: SortPreset) => void;
   readonly onShuffleRandom: () => void;
@@ -11,59 +18,64 @@ interface SortingControlsProps {
 }
 
 export function SortingControls({
+  algorithm,
+  onChangeAlgorithm,
   activePresetId,
   onSelectPreset,
   onShuffleRandom,
   onReplay,
 }: SortingControlsProps) {
+  const { t } = useI18n();
+  const activeMeta =
+    SORT_ALGORITHMS.find((a) => a.id === algorithm) ?? SORT_ALGORITHMS[0];
+
   return (
     <aside className="flex flex-col gap-3.5">
-      {/* Extensible Algorithm Selector */}
+      {/* 4-Algorithm Switcher */}
       <div className="rounded-[var(--radius-panel)] border border-line bg-panel p-3.5 shadow-[var(--shadow-panel)]">
         <div className="flex items-center justify-between mb-2">
           <span className="text-[11px] font-mono uppercase tracking-wider text-ink-muted font-medium">
-            Algorithm
+            {t("controls.algorithm")}
           </span>
           <span className="text-[10.5px] font-mono text-accent">
-            v1.1 Sample
+            {activeMeta.complexityBadge}
           </span>
         </div>
 
-        <div className="grid grid-cols-2 gap-1.5">
+        <div
+          className="grid grid-cols-2 gap-1.5"
+          role="group"
+          aria-label="Sorting algorithm selector"
+        >
           {SORT_ALGORITHMS.map((algo) => {
-            const isReady = algo.status === "ready";
+            const active = algo.id === algorithm;
             return (
               <button
                 key={algo.id}
                 type="button"
-                disabled={!isReady}
+                onClick={() => onChangeAlgorithm(algo.id)}
                 className={cn(
-                  "flex items-center justify-between gap-1 px-2.5 py-2 rounded-[var(--radius-control)] border text-xs font-medium transition-colors text-left",
-                  isReady
-                    ? "bg-accent-soft border-accent/40 text-accent-ink font-semibold"
-                    : "bg-subtle/40 border-line text-ink-muted/65 cursor-not-allowed",
+                  "px-2.5 py-2 rounded-[var(--radius-control)] border text-xs font-medium transition-all text-left",
+                  active
+                    ? "bg-accent-soft border-accent/45 text-accent-ink font-semibold shadow-2xs"
+                    : "bg-canvas/60 border-line text-ink-secondary hover:text-ink hover:bg-subtle",
                 )}
               >
-                <span className="truncate">{algo.label}</span>
-                {!isReady && (
-                  <span className="text-[9px] font-mono uppercase text-ink-muted">
-                    Soon
-                  </span>
-                )}
+                {algo.label}
               </button>
             );
           })}
         </div>
 
         <p className="mt-2.5 text-[11.5px] leading-relaxed text-ink-secondary">
-          Starting with <strong className="text-ink">QuickSort (Lomuto)</strong> so we can tune the visual bars, pivot line, and audio feel before adding Merge, Insertion, and HeapSort!
+          {activeMeta.summary}
         </p>
       </div>
 
       {/* Quick Actions */}
       <div className="rounded-[var(--radius-panel)] border border-line bg-panel p-3.5 shadow-[var(--shadow-panel)]">
         <span className="text-[11px] font-mono uppercase tracking-wider text-ink-muted font-medium block mb-2.5">
-          Dataset Actions
+          {t("controls.datasetActions")}
         </span>
 
         <div className="grid grid-cols-2 gap-1.5">
@@ -73,7 +85,7 @@ export function SortingControls({
             className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg bg-accent text-white text-xs font-semibold hover:brightness-110 active:scale-[0.98] transition-all"
           >
             <Dices className="h-3.5 w-3.5" />
-            New Random
+            {t("controls.newRandom")}
           </button>
           <button
             type="button"
@@ -81,7 +93,7 @@ export function SortingControls({
             className="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 rounded-lg border border-line bg-subtle/60 hover:bg-subtle text-xs font-medium text-ink transition-colors"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Replay
+            {t("controls.replay")}
           </button>
         </div>
       </div>
@@ -91,7 +103,7 @@ export function SortingControls({
         <div className="flex items-center gap-1.5 mb-2.5">
           <Sparkles className="h-3.5 w-3.5 text-accent" />
           <span className="text-[11px] font-mono uppercase tracking-wider text-ink-muted font-medium">
-            Guided Presets
+            {t("controls.guidedPresets")}
           </span>
         </div>
 

@@ -547,3 +547,182 @@ export function quickSort(arr: number[], lo = 0, hi = arr.length - 1): void {
     },
   ],
 };
+
+export const MERGESORT_REFERENCE: StructureReferenceSpec = {
+  memoryModel: "Divide & Conquer (O(n) Merge Buffer)",
+  complexity: [
+    { op: "Average", avg: "O(n log n)", worst: "O(n log n)" },
+    { op: "Space", avg: "O(n)", worst: "O(n)" },
+    { op: "Stable?", avg: "Yes", worst: "Guaranteed" },
+  ],
+  strengths: [
+    "Guaranteed O(n log n) even on reverse-sorted or adversarial inputs.",
+    "Stable sort: equal keys preserve their original relative order.",
+  ],
+  tradeoffs: [
+    "Allocates O(n) extra buffer memory during merges (not purely in-place).",
+    "Slightly higher constant overhead than QuickSort on small in-memory arrays.",
+  ],
+  files: [
+    {
+      filename: "mergesort.ts",
+      tips: [
+        {
+          match: "const mid = Math.floor(arr.length / 2)",
+          title: "Guaranteed Balanced Split",
+          badge: "O(log n) Depth",
+          notes: [
+            "Always cuts the array strictly in half regardless of input values.",
+            "That is why MergeSort can never hit QuickSort's O(n²) worst-case trap!",
+          ],
+        },
+        {
+          match: "if (left[i] <= right[j])",
+          title: "Stability Preserved by <=",
+          badge: "Stable Sort",
+          notes: [
+            "Using <= (instead of <) picks from the left half first when two values tie.",
+            "This keeps original order intact — crucial when sorting table rows by multiple columns!",
+          ],
+        },
+      ],
+      code: `function merge(left: number[], right: number[]): number[] {
+  const out: number[] = [];
+  let i = 0;
+  let j = 0;
+
+  while (i < left.length && j < right.length) {
+    if (left[i] <= right[j]) out.push(left[i++]);
+    else out.push(right[j++]);
+  }
+  return [...out, ...left.slice(i), ...right.slice(j)];
+}
+
+export function mergeSort(arr: number[]): number[] {
+  if (arr.length <= 1) return arr;
+  const mid = Math.floor(arr.length / 2);
+  return merge(mergeSort(arr.slice(0, mid)), mergeSort(arr.slice(mid)));
+}`,
+    },
+  ],
+};
+
+export const INSERTIONSORT_REFERENCE: StructureReferenceSpec = {
+  memoryModel: "In-Place Flat Array (O(1) Space)",
+  complexity: [
+    { op: "Best", avg: "O(n)", worst: "O(n²)" },
+    { op: "Space", avg: "O(1)", worst: "O(1)" },
+    { op: "Stable?", avg: "Yes", worst: "Adaptive" },
+  ],
+  strengths: [
+    "Adaptive O(n) on nearly-sorted data — used inside V8's TimSort for small runs!",
+    "Zero extra memory (O(1)), stable, and super tiny code.",
+  ],
+  tradeoffs: [
+    "Degrades to O(n²) on large random or reverse-sorted arrays.",
+    "Not suitable alone for big datasets (> ~64 elements).",
+  ],
+  files: [
+    {
+      filename: "insertionsort.ts",
+      tips: [
+        {
+          match: "while (j >= 0 && arr[j] > key)",
+          title: "Early-Exit Adaptive Loop",
+          badge: "O(n) Best Case",
+          notes: [
+            "When the array is nearly sorted, arr[j] > key fails immediately on the first check.",
+            "That makes InsertionSort beat QuickSort and MergeSort on small or almost-sorted runs!",
+          ],
+        },
+        {
+          match: "arr[j + 1] = key",
+          title: "Drop Key Into Exact Seat",
+          badge: "In-Place",
+          notes: [
+            "After shifting taller neighbors one slot right, key drops cleanly into the gap.",
+            "No temporary array needed — strictly O(1) extra memory.",
+          ],
+        },
+      ],
+      code: `export function insertionSort(arr: number[]): number[] {
+  for (let i = 1; i < arr.length; i++) {
+    const key = arr[i];
+    let j = i - 1;
+
+    while (j >= 0 && arr[j] > key) {
+      arr[j + 1] = arr[j];
+      j -= 1;
+    }
+    arr[j + 1] = key;
+  }
+  return arr;
+}`,
+    },
+  ],
+};
+
+export const HEAPSORT_REFERENCE: StructureReferenceSpec = {
+  memoryModel: "In-Place Max-Heap Array (O(1) Space)",
+  complexity: [
+    { op: "Average", avg: "O(n log n)", worst: "O(n log n)" },
+    { op: "Space", avg: "O(1)", worst: "O(1)" },
+    { op: "Stable?", avg: "No", worst: "In-Place" },
+  ],
+  strengths: [
+    "Combines guaranteed O(n log n) worst-case speed with O(1) in-place memory!",
+    "Reuses the exact 2i+1 / 2i+2 Binary Heap math with zero node objects.",
+  ],
+  tradeoffs: [
+    "Not stable and jumps around memory more than QuickSort (slightly lower cache locality).",
+  ],
+  files: [
+    {
+      filename: "heapsort.ts",
+      tips: [
+        {
+          match: "for (let i = Math.floor(n / 2) - 1; i >= 0; i--)",
+          title: "Linear-Time Bottom-Up Heapify",
+          badge: "O(n) Build!",
+          notes: [
+            "Leaves (second half of the array) are already valid 1-node heaps, so we start at n/2 - 1.",
+            "Surprisingly, building the entire Max-Heap bottom-up takes only O(n) total time!",
+          ],
+        },
+        {
+          match: "[arr[0], arr[end]] = [arr[end], arr[0]]",
+          title: "Lock Max Root Into Sorted Back",
+          badge: "In-Place Pop",
+          notes: [
+            "arr[0] is always the maximum of the active heap [0..end].",
+            "Swapping it to arr[end] permanently locks that slot and shrinks the heap by 1!",
+          ],
+        },
+      ],
+      code: `function siftDown(arr: number[], size: number, i: number): void {
+  while (true) {
+    const l = 2 * i + 1;
+    const r = 2 * i + 2;
+    let largest = i;
+    if (l < size && arr[l] > arr[largest]) largest = l;
+    if (r < size && arr[r] > arr[largest]) largest = r;
+    if (largest === i) break;
+    [arr[i], arr[largest]] = [arr[largest], arr[i]];
+    i = largest;
+  }
+}
+
+export function heapSort(arr: number[]): number[] {
+  const n = arr.length;
+  for (let i = Math.floor(n / 2) - 1; i >= 0; i--) {
+    siftDown(arr, n, i);
+  }
+  for (let end = n - 1; end > 0; end--) {
+    [arr[0], arr[end]] = [arr[end], arr[0]];
+    siftDown(arr, end, 0);
+  }
+  return arr;
+}`,
+    },
+  ],
+};

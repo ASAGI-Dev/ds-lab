@@ -200,6 +200,34 @@ class StudioSoundEngine {
     osc.stop(now + 0.16);
   }
 
+  /** Ascending pentatonic chime wave celebrating a completed sort (Option B). */
+  public playVictoryWave(barCount = 8): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+
+    const steps = Math.min(Math.max(4, barCount), PENTATONIC_HZ.length);
+    const now = ctx.currentTime;
+
+    for (let i = 0; i < steps; i++) {
+      const hz = PENTATONIC_HZ[i];
+      const start = now + i * 0.05;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(hz, start);
+
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(0.055, start + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.22);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.24);
+    }
+  }
+
   /** Maps any StepFrame phase to its semantic studio audio cue. */
   public playPhase(phase: StepPhase, depth = 0): void {
     switch (phase) {

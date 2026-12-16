@@ -19,9 +19,17 @@ interface SortingCanvasProps {
   readonly frame: StepFrame<SortState>;
 }
 
+const DEFAULT_STAGE_LABELS = {
+  quicksort: "QUICKSORT (LOMUTO PARTITION) · DIVIDE & CONQUER IN-PLACE",
+  mergesort: "MERGESORT · GUARANTEED O(n log n) STABLE MERGE",
+  insertionsort: "INSERTIONSORT · ADAPTIVE SORTED LEFT HAND",
+  heapsort: "HEAPSORT · IN-PLACE MAX-HEAP EXTRACTION",
+} as const;
+
 export function SortingCanvas({ frame }: SortingCanvasProps) {
-  const { state } = frame;
+  const { state, phase } = frame;
   const {
+    algorithm,
     bars,
     activeRange,
     pivotIndex,
@@ -29,15 +37,20 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
     scanIndex,
     lockedIndices,
     swapPair,
+    stageLabel,
   } = state;
 
+  const isVictory = phase === "complete";
   const lockedSet = new Set(lockedIndices);
   const maxVal = Math.max(10, ...bars.map((b) => b.value));
   const count = Math.max(1, bars.length);
 
   const barGap = count > 12 ? 10 : 14;
   const usableW = VIEW_W - 96;
-  const barW = Math.min(54, Math.floor((usableW - (count - 1) * barGap) / count));
+  const barW = Math.min(
+    54,
+    Math.floor((usableW - (count - 1) * barGap) / count),
+  );
   const totalW = count * barW + (count - 1) * barGap;
   const startX = (VIEW_W - totalW) / 2;
 
@@ -45,8 +58,11 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
   const getBarHeight = (val: number) =>
     Math.max(24, Math.round((val / maxVal) * MAX_BAR_H));
 
+  const showPivotLine = algorithm === "quicksort";
   const pivotBar =
-    pivotIndex !== null && bars[pivotIndex] ? bars[pivotIndex] : null;
+    showPivotLine && pivotIndex !== null && bars[pivotIndex]
+      ? bars[pivotIndex]
+      : null;
   const pivotLineY = pivotBar
     ? BASELINE_Y - getBarHeight(pivotBar.value)
     : null;
@@ -58,24 +74,24 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
         preserveAspectRatio="xMidYMid meet"
         className="w-full h-full block"
         role="img"
-        aria-label={`QuickSort visualization of ${bars.length} bars`}
+        aria-label={`${algorithm} visualization of ${bars.length} bars`}
       >
         {/* Top Section Header */}
         <text
           x={VIEW_W / 2}
           y={24}
           textAnchor="middle"
-          fill="var(--ink-muted)"
+          fill={isVictory ? "var(--state-success)" : "var(--ink-muted)"}
           fontSize={10}
           fontWeight={600}
           letterSpacing="0.08em"
           fontFamily="var(--font-mono)"
         >
-          QUICKSORT (LOMUTO PARTITION) · DIVIDE &amp; CONQUER IN-PLACE
+          {stageLabel ?? DEFAULT_STAGE_LABELS[algorithm]}
         </text>
 
-        {/* Active Partition Highlight Backdrop */}
-        {activeRange && (
+        {/* Active Range Highlight Backdrop */}
+        {activeRange && !isVictory && (
           <motion.rect
             initial={false}
             animate={{
@@ -99,8 +115,8 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
           />
         )}
 
-        {/* Horizontal Pivot Reference Threshold Line */}
-        {pivotLineY !== null && activeRange && pivotBar && (
+        {/* Horizontal Pivot Reference Threshold Line (QuickSort) */}
+        {pivotLineY !== null && activeRange && pivotBar && !isVictory && (
           <motion.g
             initial={false}
             animate={{ y: pivotLineY }}
@@ -150,20 +166,24 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
           strokeWidth={1.5}
         />
 
-        {/* Animated Gliding Bars (Keyed by persistent bar.id!) */}
+        {/* Animated Gliding Bars + Option B Victory Shimmer Ripple */}
         <g>
           {bars.map((bar, idx) => {
             const x = getBarX(idx);
             const h = getBarHeight(bar.value);
             const y = BASELINE_Y - h;
 
-            const isLocked = lockedSet.has(idx);
+            const isLocked = isVictory || lockedSet.has(idx);
             const isPivot = pivotIndex === idx && !isLocked;
             const isSwapping =
-              swapPair !== null && (swapPair[0] === idx || swapPair[1] === idx);
-            const isScanning = scanIndex === idx;
+              !isVictory &&
+              swapPair !== null &&
+              (swapPair[0] === idx || swapPair[1] === idx);
+            const isScanning = !isVictory && scanIndex === idx;
             const inRange =
-              !activeRange || (idx >= activeRange[0] && idx <= activeRange[1]);
+              isVictory ||
+              !activeRange ||
+              (idx >= activeRange[0] && idx <= activeRange[1]);
 
             const fill = isLocked
               ? "var(--state-success-soft)"
@@ -191,9 +211,21 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
                 initial={false}
                 animate={{
                   x,
-                  opacity: inRange || isLocked ? 1 : 0.45,
+                  y: isVictory ? [0, -11, 0] : 0,
+                  opacity: inRange ? 1 : 0.45,
                 }}
-                transition={SPRING}
+                transition={
+                  isVictory
+                    ? {
+                        x: SPRING,
+                        y: {
+                          duration: 0.38,
+                          delay: idx * 0.048,
+                          ease: "easeOut",
+                        },
+                      }
+                    : SPRING
+                }
               >
                 <rect
                   y={y}
@@ -202,7 +234,9 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
                   rx={8}
                   fill={fill}
                   stroke={stroke}
-                  strokeWidth={isPivot || isSwapping || isScanning || isLocked ? 2.25 : 1.5}
+                  strokeWidth={
+                    isPivot || isSwapping || isScanning || isLocked ? 2.25 : 1.5
+                  }
                   className="studio-svg-entity"
                 />
                 <text
@@ -227,19 +261,35 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
           })}
         </g>
 
-        {/* Fixed Index Labels & Pointer Tags (i, j, PIVOT) */}
+        {/* Fixed Index Labels & Pointer Tags */}
         <g>
           {bars.map((bar, idx) => {
             const cx = getBarX(idx) + barW / 2;
             const tags: Array<{ text: string; color: string }> = [];
-            if (boundaryIndex === idx) {
-              tags.push({ text: "i", color: "var(--state-rotate)" });
-            }
-            if (scanIndex === idx) {
-              tags.push({ text: "j", color: "var(--accent)" });
-            }
-            if (pivotIndex === idx && !lockedSet.has(idx)) {
-              tags.push({ text: "P", color: "var(--state-warn)" });
+            if (!isVictory) {
+              if (boundaryIndex === idx) {
+                tags.push({
+                  text: algorithm === "mergesort" ? "L" : "i",
+                  color: "var(--state-rotate)",
+                });
+              }
+              if (scanIndex === idx) {
+                tags.push({
+                  text: algorithm === "mergesort" ? "R" : "j",
+                  color: "var(--accent)",
+                });
+              }
+              if (pivotIndex === idx && !lockedSet.has(idx)) {
+                tags.push({
+                  text:
+                    algorithm === "insertionsort"
+                      ? "key"
+                      : algorithm === "heapsort"
+                        ? "max"
+                        : "P",
+                  color: "var(--state-warn)",
+                });
+              }
             }
 
             return (
@@ -248,7 +298,7 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
                   x={cx}
                   y={BASELINE_Y + 18}
                   textAnchor="middle"
-                  fill="var(--ink-muted)"
+                  fill={isVictory ? "var(--state-success)" : "var(--ink-muted)"}
                   fontSize={10}
                   fontFamily="var(--font-mono)"
                 >
@@ -258,9 +308,9 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
                 {tags.length > 0 && (
                   <g transform={`translate(${cx}, ${BASELINE_Y + 38})`}>
                     <rect
-                      x={-(tags.length * 14 + 8) / 2}
+                      x={-(Math.max(22, tags.map((t) => t.text).join("·").length * 8 + 10) / 2)}
                       y={-10}
-                      width={tags.length * 14 + 8}
+                      width={Math.max(22, tags.map((t) => t.text).join("·").length * 8 + 10)}
                       height={20}
                       rx={6}
                       fill="var(--surface-panel)"
@@ -271,7 +321,7 @@ export function SortingCanvas({ frame }: SortingCanvasProps) {
                       textAnchor="middle"
                       dominantBaseline="central"
                       fill={tags[0].color}
-                      fontSize={10}
+                      fontSize={9.5}
                       fontWeight={700}
                       fontFamily="var(--font-mono)"
                     >

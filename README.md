@@ -114,9 +114,9 @@ DS-Lab is 100% static (`$0` backend) and deploys directly to Vercel's free tier:
 - **DS-Lab `v1.1` (In Progress)**
   - [x] Responsive Docked/Floating Execution Transcript (`≥ 1380px` embedded 3rd column)
   - [x] Floating UI hoverable inline code tips inside `Reference Code (TS)`
-  - [x] Sorting Lab foundation — **QuickSort (Lomuto Partition)**
-  - [ ] Additional Sorting algorithms one by one (**MergeSort**, **InsertionSort**, **HeapSort**, **BubbleSort**) + Sorting Race Mode matchup
-  - [ ] Lightweight TypeScript Code-Typing Practice mode for building muscle memory
+  - [x] Sorting Lab — **QuickSort**, **MergeSort**, **InsertionSort**, & **HeapSort** with Victory Shimmer Wave + ascending chime
+  - [x] Type-safe **`useI18n()`** localization scaffold (`en` + starter `id`) with header Language Picker
+  - [ ] Sorting Race Mode matchup & Lightweight TypeScript Code-Typing Practice mode
 - **Future Sister Project (`ASAGI-Dev/crypto-lab`)**
   - A dedicated interactive Cryptography & E2EE visual studio (Public/Private Keys, Diffie-Hellman key exchange, Discord-style Privacy Codes, and real Web Crypto API `PBKDF2-HMAC` derivations) kept in its own focused repository.
 

@@ -1,8 +1,11 @@
 import type { ReactNode } from "react";
 import { FlaskConical, Volume2, VolumeX } from "lucide-react";
+import type { TranslationKey } from "../../core/i18n/locales/en";
+import { useI18n } from "../../core/i18n/useI18n";
 import type { ThemeId } from "../../core/theme/useTheme";
 import { cn } from "../../core/utils/cn";
 import { LAB_MODULES, type LabModuleId } from "../../modules/registry";
+import { LanguagePicker } from "../ui/LanguagePicker";
 import { ThemePicker } from "../ui/ThemePicker";
 import { StudioFooter } from "./StudioFooter";
 
@@ -25,6 +28,8 @@ export function StudioShell({
   onToggleSound,
   children,
 }: StudioShellProps) {
+  const { t } = useI18n();
+
   return (
     <div className="min-h-dvh flex flex-col bg-app text-ink">
       {/* Studio Top Bar */}
@@ -45,7 +50,7 @@ export function StudioShell({
                 </span>
               </div>
               <p className="hidden md:block text-[11px] text-ink-muted">
-                ASAGI-Dev · Open-Source CS Lab
+                {t("brand.subtitle")}
               </p>
             </div>
           </div>
@@ -79,7 +84,7 @@ export function StudioShell({
                         : "text-ink-secondary hover:text-ink hover:bg-subtle/60",
                   )}
                 >
-                  <span>{mod.shortTitle}</span>
+                  <span>{t(`nav.${mod.id}` as TranslationKey)}</span>
                   {isPlanned && (
                     <span className="px-1 py-0.5 rounded bg-subtle/80 text-[9px] font-mono uppercase tracking-wider text-ink-muted">
                       {mod.badge ?? "Soon"}
@@ -94,7 +99,7 @@ export function StudioShell({
           <div className="flex items-center gap-2 shrink-0">
             <span
               className="hidden xl:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-subtle text-[11px] font-mono text-ink-muted"
-              title="Keyboard shortcuts: Space to play/pause, Left/Right to step, Shift+Arrow to jump operations"
+              title={t("header.shortcutsTitle")}
             >
               Space · ← →
             </span>
@@ -103,13 +108,9 @@ export function StudioShell({
               type="button"
               onClick={onToggleSound}
               aria-label={
-                soundEnabled ? "Mute sound effects" : "Enable sound effects"
+                soundEnabled ? t("header.soundOn") : t("header.soundOff")
               }
-              title={
-                soundEnabled
-                  ? "Sound: On (click to mute)"
-                  : "Sound: Off (click to unmute)"
-              }
+              title={soundEnabled ? t("header.soundOn") : t("header.soundOff")}
               className={cn(
                 "inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-control)] border transition-colors",
                 soundEnabled
@@ -124,6 +125,7 @@ export function StudioShell({
               )}
             </button>
 
+            <LanguagePicker />
             <ThemePicker theme={theme} onSelectTheme={onSelectTheme} />
           </div>
         </div>

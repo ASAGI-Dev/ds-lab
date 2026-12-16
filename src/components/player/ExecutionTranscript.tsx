@@ -9,6 +9,7 @@ import {
 import { soundEngine } from "../../core/audio/soundEngine";
 import type { StepFrame, StepPhase } from "../../core/engine/types";
 import type { TimelinePlayerApi } from "../../core/engine/useTimelinePlayer";
+import { useI18n } from "../../core/i18n/useI18n";
 import { cn } from "../../core/utils/cn";
 
 const PHASE_DOT_COLOR: Record<StepPhase, string> = {
@@ -55,6 +56,7 @@ export function ExecutionTranscript<TState>({
   canDock = false,
   onToggleDock,
 }: ExecutionTranscriptProps<TState>) {
+  const { t } = useI18n();
   const activeItemRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -99,14 +101,17 @@ export function ExecutionTranscript<TState>({
       <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-line bg-panel shrink-0">
         <div className="flex items-center gap-2 min-w-0">
           <ListTree className="h-4 w-4 text-accent shrink-0" />
-          <div className="min-w-0">
-            <h2 className="text-xs font-semibold text-ink leading-tight truncate">
-              Execution Transcript
-            </h2>
-            <p className="text-[10.5px] font-mono text-ink-muted truncate">
-              Step {player.currentIndex + 1} / {player.totalFrames} · click to jump
-            </p>
-          </div>
+            <div className="min-w-0">
+              <h2 className="text-xs font-semibold text-ink leading-tight truncate">
+                {t("transcript.title")}
+              </h2>
+              <p className="text-[10.5px] font-mono text-ink-muted truncate">
+                {t("transcript.stepSummary", {
+                  current: player.currentIndex + 1,
+                  total: player.totalFrames,
+                })}
+              </p>
+            </div>
         </div>
 
         <div className="flex items-center gap-1 shrink-0">
@@ -117,16 +122,8 @@ export function ExecutionTranscript<TState>({
                 soundEngine.playClick(1.04);
                 onToggleDock();
               }}
-              title={
-                docked
-                  ? "Switch to floating overlay"
-                  : "Dock into main page layout"
-              }
-              aria-label={
-                docked
-                  ? "Float execution transcript"
-                  : "Dock execution transcript into layout"
-              }
+              title={docked ? t("transcript.float") : t("transcript.dock")}
+              aria-label={docked ? t("transcript.float") : t("transcript.dock")}
               className="inline-flex h-7 w-7 items-center justify-center rounded-lg text-ink-muted hover:text-ink hover:bg-subtle transition-colors"
             >
               {docked ? (
@@ -158,12 +155,14 @@ export function ExecutionTranscript<TState>({
             <div className="sticky top-0 z-10 flex items-center justify-between px-2 py-1 rounded-md bg-subtle/90 backdrop-blur-xs text-[10.5px] font-mono">
               <span className="font-semibold text-ink truncate">
                 {group.opIndex === 0
-                  ? "Initial State"
+                  ? t("transcript.initialState")
                   : `#${group.opIndex} · ${group.opLabel}`}
               </span>
               <span className="text-ink-muted shrink-0 ml-2">
                 {group.items.length}{" "}
-                {group.items.length === 1 ? "step" : "steps"}
+                {group.items.length === 1
+                  ? t("transcript.stepSingular")
+                  : t("transcript.stepPlural")}
               </span>
             </div>
 

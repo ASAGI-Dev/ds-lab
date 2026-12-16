@@ -13,6 +13,7 @@ import {
   type PlaybackSpeed,
 } from "../../core/engine/types";
 import { soundEngine } from "../../core/audio/soundEngine";
+import { useI18n } from "../../core/i18n/useI18n";
 import type { TimelinePlayerApi } from "../../core/engine/useTimelinePlayer";
 import { cn } from "../../core/utils/cn";
 import { ExecutionTranscript } from "./ExecutionTranscript";
@@ -50,6 +51,7 @@ export function TimelinePlayer<TState>({
     setSpeed,
   } = player;
 
+  const { t } = useI18n();
   const [localTranscriptOpen, setLocalTranscriptOpen] = useState(false);
   const isExternallyManaged = typeof onToggleTranscript === "function";
   const transcriptOpen = isExternallyManaged
@@ -86,8 +88,8 @@ export function TimelinePlayer<TState>({
             type="button"
             onClick={jumpToPrevOp}
             disabled={!canStepBack}
-            title="Previous operation (Shift + ←)"
-            aria-label="Jump to previous operation"
+            title={t("player.prevOp")}
+            aria-label={t("player.prevOp")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-subtle hover:text-ink disabled:opacity-35 disabled:pointer-events-none transition-colors"
           >
             <ChevronFirst className="h-4 w-4" />
@@ -97,8 +99,8 @@ export function TimelinePlayer<TState>({
             type="button"
             onClick={stepBackward}
             disabled={!canStepBack}
-            title="Step back (←)"
-            aria-label="Step backward"
+            title={t("player.stepBack")}
+            aria-label={t("player.stepBack")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-subtle hover:text-ink disabled:opacity-35 disabled:pointer-events-none transition-colors"
           >
             <SkipBack className="h-4 w-4" />
@@ -108,8 +110,8 @@ export function TimelinePlayer<TState>({
             type="button"
             onClick={togglePlay}
             disabled={totalFrames <= 1}
-            title={isPlaying ? "Pause (Space)" : "Play (Space)"}
-            aria-label={isPlaying ? "Pause playback" : "Play timeline"}
+            title={isPlaying ? t("player.pause") : t("player.play")}
+            aria-label={isPlaying ? t("player.pause") : t("player.play")}
             className={cn(
               "inline-flex h-9 w-9 items-center justify-center rounded-xl font-medium transition-all disabled:opacity-35 disabled:pointer-events-none",
               "bg-accent text-white hover:brightness-110 active:scale-95 shadow-sm",
@@ -126,8 +128,8 @@ export function TimelinePlayer<TState>({
             type="button"
             onClick={stepForward}
             disabled={!canStepForward}
-            title="Step forward (→)"
-            aria-label="Step forward"
+            title={t("player.stepForward")}
+            aria-label={t("player.stepForward")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-subtle hover:text-ink disabled:opacity-35 disabled:pointer-events-none transition-colors"
           >
             <SkipForward className="h-4 w-4" />
@@ -137,8 +139,8 @@ export function TimelinePlayer<TState>({
             type="button"
             onClick={jumpToNextOp}
             disabled={!canStepForward}
-            title="Next operation (Shift + →)"
-            aria-label="Jump to next operation"
+            title={t("player.nextOp")}
+            aria-label={t("player.nextOp")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-subtle hover:text-ink disabled:opacity-35 disabled:pointer-events-none transition-colors"
           >
             <ChevronLast className="h-4 w-4" />
@@ -234,7 +236,7 @@ export function TimelinePlayer<TState>({
             type="button"
             onClick={handleToggleTranscript}
             aria-pressed={transcriptOpen}
-            title="Toggle step-by-step execution transcript"
+            title={t("player.toggleTranscript")}
             className={cn(
               "inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-xs font-medium transition-colors",
               transcriptOpen
@@ -243,7 +245,7 @@ export function TimelinePlayer<TState>({
             )}
           >
             <ListTree className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">Transcript</span>
+            <span className="hidden md:inline">{t("player.transcript")}</span>
           </button>
         </div>
       </div>

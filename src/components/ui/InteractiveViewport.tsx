@@ -8,6 +8,7 @@ import {
 } from "react";
 import { Maximize2, Minus, Move, Plus } from "lucide-react";
 import { soundEngine } from "../../core/audio/soundEngine";
+import { useI18n } from "../../core/i18n/useI18n";
 import { cn } from "../../core/utils/cn";
 
 const MIN_ZOOM = 0.55;
@@ -38,6 +39,7 @@ export function InteractiveViewport({
   onBackgroundClick,
   compact = false,
 }: InteractiveViewportProps) {
+  const { t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
@@ -187,7 +189,7 @@ export function InteractiveViewport({
             title="Drag canvas to pan · Ctrl/Cmd + Scroll (or pinch) to zoom · Double-click to fit"
           >
             <Move className="h-2.5 w-2.5" />
-            Drag · Ctrl+Wheel
+            {t("viewport.hint")}
           </span>
         )}
 
@@ -231,7 +233,7 @@ export function InteractiveViewport({
           )}
         >
           <Maximize2 className="h-2.5 w-2.5" />
-          Fit
+          {t("viewport.fit")}
         </button>
       </div>
     </div>

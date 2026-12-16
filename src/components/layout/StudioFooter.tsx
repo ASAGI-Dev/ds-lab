@@ -1,4 +1,5 @@
 import { Compass, ExternalLink, MessageSquarePlus } from "lucide-react";
+import { useI18n } from "../../core/i18n/useI18n";
 import type { LabModuleId } from "../../modules/registry";
 
 interface ModuleNote {
@@ -63,6 +64,7 @@ interface StudioFooterProps {
 }
 
 export function StudioFooter({ activeModuleId }: StudioFooterProps) {
+  const { t } = useI18n();
   const note = LAB_NOTES[activeModuleId] ?? DEFAULT_NOTE;
 
   return (
@@ -76,7 +78,7 @@ export function StudioFooter({ activeModuleId }: StudioFooterProps) {
                 ASAGI · Lab Note
               </span>
               <span className="text-[11px] font-mono text-ink-muted">
-                Why we built this module
+                {t("footer.whyBuilt")}
               </span>
             </div>
             <p className="text-xs leading-relaxed text-ink-secondary">
@@ -88,7 +90,7 @@ export function StudioFooter({ activeModuleId }: StudioFooterProps) {
             <div className="flex items-center gap-1.5 mb-1.5">
               <Compass className="h-3.5 w-3.5 text-success" />
               <span className="text-[11px] font-mono font-semibold text-ink uppercase tracking-wider">
-                Suggested Experiment
+                {t("footer.suggestedExperiment")}
               </span>
             </div>
             <p className="text-xs leading-relaxed text-ink-secondary">
@@ -102,9 +104,9 @@ export function StudioFooter({ activeModuleId }: StudioFooterProps) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-semibold text-ink">DS-Lab</span>
             <span>·</span>
-            <span>ASAGI-Dev Open-Source Learning Studio</span>
-            <span className="hidden sm:inline">·</span>
-            <span className="hidden sm:inline">100% Free &amp; Ad-Free</span>
+            <span>{t("footer.colophon")}</span>
+            {/* <span className="hidden sm:inline">·</span> */}
+            {/* <span className="hidden sm:inline">{t("footer.free")}</span> */}
           </div>
 
           <div className="flex items-center gap-3">
@@ -115,7 +117,7 @@ export function StudioFooter({ activeModuleId }: StudioFooterProps) {
               className="inline-flex items-center gap-1.5 text-ink-secondary hover:text-accent transition-colors"
             >
               <MessageSquarePlus className="h-3.5 w-3.5" />
-              <span>Suggest an Idea / Feedback</span>
+              <span>{t("footer.feedback")}</span>
             </a>
             <a
               href="https://github.com/ASAGI-Dev/ds-lab"
